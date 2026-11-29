@@ -231,7 +231,6 @@ export default function Account() {
               <div>
                 <label htmlFor="profilePhoto">Profile Photo</label>
                 <input id="profilePhoto" type="file" accept="image/*" onChange={handleProfilePhotoUpload} disabled={profileSaving} />
-                <p style={{ fontSize: "12px", color: "#666" }}>Any phone photo works - it will be auto-shrunk.</p>
               </div>
               {editPhotoURL && (
                 <div>
