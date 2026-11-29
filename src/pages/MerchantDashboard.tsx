@@ -12,6 +12,29 @@ import {
 import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../firebase";
 
+function compressImage(file: File, maxSize = 500): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return reject(new Error("Could not compress image"));
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.8));
+      };
+      img.onerror = () => reject(new Error("Could not read image"));
+      img.src = reader.result as string;
+    };
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function MerchantDashboard() {
   const [status, setStatus] = useState("none");
   const [loading, setLoading] = useState(true);
@@ -68,25 +91,14 @@ export default function MerchantDashboard() {
     const file = e.target.files?.[0];
     const user = auth.currentUser;
     if (!file || !user) return;
-    if (file.size > 2 * 1024 * 1024) {
-      alert("Logo too big. Please pick an image under 2MB.");
-      e.target.value = "";
-      return;
-    }
     setUploadingLogo(true);
     try {
-      const logoUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = () => reject(new Error("Could not read file"));
-        reader.readAsDataURL(file);
-      });
+      const logoUrl = await compressImage(file, 500);
       await updateDoc(doc(db, "users", user.uid), { storeLogoUrl: logoUrl });
       setStoreLogoUrl(logoUrl);
-      alert("Store logo updated! Buyers will now see this logo, not your face.");
     } catch (err) {
       console.error(err);
-      alert(err instanceof Error ? err.message : "Failed to save logo.");
+      alert("Failed to save logo. Try a smaller image.");
     } finally {
       setUploadingLogo(false);
       e.target.value = "";
@@ -98,7 +110,6 @@ export default function MerchantDashboard() {
     setSavingStore(true);
     try {
       await updateDoc(doc(db, "users", currentUserId), { storeName: storeName.trim() });
-      alert("Store name saved!");
     } catch (err) {
       console.error(err);
       alert("Failed to save store name.");
@@ -213,7 +224,6 @@ export default function MerchantDashboard() {
         <label style={{ fontSize: "13px", fontWeight: 700 }}>Store Name</label>
         <input value={storeName} onChange={(e) => setStoreName(e.target.value)} placeholder="e.g. USA Bethel" style={{ width: "100%", padding: "11px", borderRadius: "10px", border: "1px solid #ddd", margin: "6px 0 12px", boxSizing: "border-box", fontSize: "14px" }} />
         <button onClick={handleSaveStoreName} disabled={savingStore} style={{ background: "#1d4ed8", color: "#fff", border: "none", padding: "11px 18px", borderRadius: "10px", cursor: "pointer", fontWeight: 700, width: "100%" }}>{savingStore ? "Saving..." : "Save Store Branding"}</button>
-        <p style={{ fontSize: "12px", color: "#888", margin: "10px 0 0" }}>Tip: Use a square logo (like CHILVO logo). Your personal face in My Account will not change.</p>
       </section>
       <section>
         <h2 style={{ fontSize: "16px", margin: "22px 0 12px" }}>Merchant Center</h2>
