@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { supabase } from "../lib/supabaseClient";
+import { db } from "../lib/firebase";
+import {
+  collection,
+  getDocs,
+  doc,
+  updateDoc,
+} from "firebase/firestore";
 
 type WithdrawalRequest = {
   id: string;
@@ -21,23 +27,35 @@ export default function AdminWithdrawals() {
 
   async function loadRequests() {
     setLoading(true);
-    let q = supabase
-      .from("withdrawals")
-      .select("*")
-      .order("created_at", { ascending: false });
+    try {
+      const snap = await getDocs(collection(db, "withdrawals"));
+      let all = snap.docs.map((d) => {
+        const data: any = d.data();
+        return {
+          id: d.id,
+          merchant_id: data.merchant_id ?? data.merchantId ?? "",
+          merchant_name: data.merchant_name ?? data.merchantName ?? "",
+          amount: Number(data.amount ?? 0),
+          bank_name: data.bank_name ?? data.bankName ?? "",
+          account_number: data.account_number ?? data.accountNumber ?? "",
+          account_name: data.account_name ?? data.accountName ?? "",
+          status: data.status ?? "pending",
+          created_at: data.created_at ?? data.createdAt ?? new Date().toISOString(),
+        } as WithdrawalRequest;
+      });
 
-    if (filter === 'pending') {
-      q = q.eq("status", "pending");
-    }
+      // Sort newest first in JS so we don't need a Firestore index
+      all.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
-    const { data, error } = await q;
-    if (error) {
+      if (filter === 'pending') {
+        all = all.filter((r) => r.status === 'pending');
+      }
+
+      setRequests(all);
+    } catch (error: any) {
       console.log("Load error:", error.message);
       alert("Error loading: " + error.message);
-      setLoading(false);
-      return;
     }
-    setRequests((data as WithdrawalRequest[]) || []);
     setLoading(false);
   }
 
@@ -46,55 +64,33 @@ export default function AdminWithdrawals() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
 
-  async function handleApprove(req: WithdrawalRequest) {
-    const bankInfo = `Bank: ${req.bank_name}\nAccount: ${req.account_number}\nName: ${req.account_name}`;
-
-    if (!confirm(`You have PAID $${Number(req.amount).toFixed(2)} to ${req.account_name}?\n\n${bankInfo}\n\nClick OK only if you already sent the money.`)) return;
-
+  async function updateStatus(req: WithdrawalRequest, status: string) {
     setProcessingId(req.id);
     try {
-      const { error } = await supabase
-        .from("withdrawals")
-        .update({ status: "completed" })
-        .eq("id", req.id);
-
-      if (error) throw error;
-      alert("Withdrawal approved! Merchant will see Completed.");
+      await updateDoc(doc(db, "withdrawals", req.id), { status });
       await loadRequests();
     } catch (error: any) {
       console.error(error);
-      alert("Could not approve: " + error.message);
+      alert("Could not update: " + error.message);
     }
     setProcessingId("");
+  }
+
+  async function handleApprove(req: WithdrawalRequest) {
+    const bankInfo = `Bank: ${req.bank_name}\nAccount: ${req.account_number}\nName: ${req.account_name}`;
+    if (!confirm(`You have PAID $${Number(req.amount).toFixed(2)} to ${req.account_name}?\n\n${bankInfo}\n\nClick OK only if you already sent the money.`)) return;
+    await updateStatus(req, "completed");
+    alert("Withdrawal approved! Merchant will see Completed.");
   }
 
   async function handleReject(req: WithdrawalRequest) {
     if (!confirm(`Reject withdrawal for $${Number(req.amount).toFixed(2)}? Merchant keeps the money as available.`)) return;
-    setProcessingId(req.id);
-    try {
-      const { error } = await supabase
-        .from("withdrawals")
-        .update({ status: "declined" })
-        .eq("id", req.id);
-      if (error) throw error;
-      alert("Withdrawal rejected.");
-      await loadRequests();
-    } catch (error: any) {
-      console.error(error);
-      alert("Could not reject: " + error.message);
-    }
-    setProcessingId("");
+    await updateStatus(req, "declined");
+    alert("Withdrawal rejected.");
   }
 
   async function handleProcessing(req: WithdrawalRequest) {
-    setProcessingId(req.id);
-    const { error } = await supabase
-      .from("withdrawals")
-      .update({ status: "processing" })
-      .eq("id", req.id);
-    if (error) alert(error.message);
-    else await loadRequests();
-    setProcessingId("");
+    await updateStatus(req, "processing");
   }
 
   const rowStyle: React.CSSProperties = {
