@@ -9,7 +9,7 @@ import {
 } from "../firestoreOrders";
 import type { Order } from "../types/order";
 import { auth, db } from "../firebase";
-import { addDoc, collection } from "firebase/firestore";
+import { addDoc, collection, doc, updateDoc } from "firebase/firestore";
 
 export default function Checkout() {
   const { items, itemCount, subtotal } = useCart();
@@ -101,40 +101,13 @@ export default function Checkout() {
 
       await createFirestoreOrder(order);
 
-      // NEW - Create pending earnings for each merchant
-      const byMerchant: Record<string, number> = {};
-      for (const item of orderItems) {
-        const merchantId = item.merchantId || "unknown";
-        const totalForItem = item.price * item.quantity;
-        byMerchant[merchantId] = (byMerchant[merchantId] || 0) + totalForItem;
-      }
-
-      for (const merchantId in byMerchant) {
-        const gross = byMerchant[merchantId];
-        const commission = gross * 0.10;
-        const net = gross - commission;
-
-        await addDoc(collection(db, "merchantEarnings"), {
-          orderId: orderId,
-          merchantId: merchantId,
-          currency: "USD",
-          grossSales: gross,
-          commissionRate: 0.10,
-          commissionAmount: commission,
-          netEarnings: net,
-          status: "pending",
-          createdAt: new Date().toISOString(),
-        });
-      }
-
       startPaystackPayment(
         {
           email: customerEmail.trim(),
           amount: paymentAmount,
           currency: "USD",
           reference: paymentReference,
-          callback_url:
-            `${window.location.origin}/StrongMarket-Project/order-success`,
+          callback_url: `${window.location.origin}/order-success`,
           metadata: {
             customerName: customerName.trim(),
             orderId,
@@ -146,16 +119,57 @@ export default function Checkout() {
           },
         },
         import.meta.env.VITE_PAYSTACK_PUBLIC_KEY,
-        () => {
+        // onSuccess - only now we mark as paid + create earnings
+        async (response: any) => {
+          try {
+            await updateDoc(doc(db, "orders", orderId), {
+              status: "paid",
+              paidAt: new Date().toISOString(),
+              paystackReference: response?.reference || paymentReference,
+            });
+
+            // Create earnings ONLY after successful payment
+            const byMerchant: Record<string, number> = {};
+            for (const item of orderItems) {
+              const merchantId = item.merchantId || "unknown";
+              const totalForItem = item.price * item.quantity;
+              byMerchant[merchantId] = (byMerchant[merchantId] || 0) + totalForItem;
+            }
+
+            for (const merchantId in byMerchant) {
+              const gross = byMerchant[merchantId];
+              const commission = gross * 0.10;
+              const net = gross - commission;
+
+              await addDoc(collection(db, "merchantEarnings"), {
+                orderId: orderId,
+                merchantId: merchantId,
+                currency: "USD",
+                grossSales: gross,
+                commissionRate: 0.10,
+                commissionAmount: commission,
+                netEarnings: net,
+                status: "pending",
+                createdAt: new Date().toISOString(),
+              });
+            }
+
+            window.location.href = `/order-success?reference=${response?.reference || paymentReference}`;
+          } catch (e) {
+            console.error("ORDER UPDATE ERROR:", e);
+            setError("Payment succeeded but order update failed. Contact support with reference: " + paymentReference);
+          }
           setIsPaying(false);
         },
+        // onClose / cancelled
         () => {
           setIsPaying(false);
           setError("Payment was cancelled.");
         },
-        (paymentError) => {
+        // onError
+        (paymentError: any) => {
           setIsPaying(false);
-          setError(paymentError.message);
+          setError(paymentError?.message || "Payment failed. Please try again.");
         },
       );
     } catch (error) {
