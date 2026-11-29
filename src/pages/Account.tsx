@@ -30,6 +30,29 @@ type UserProfile = {
   photoURL?: string;
 };
 
+function compressImage(file: File, maxSize = 600): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return reject(new Error("Could not compress image"));
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.8));
+      };
+      img.onerror = () => reject(new Error("Could not read image"));
+      img.src = reader.result as string;
+    };
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function Account() {
   const [user, setUser] = useState<User | null>(auth.currentUser);
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -58,10 +81,9 @@ export default function Account() {
         setProfileMessage("Please enter your name.");
         return;
       }
-      await updateProfile(currentUser, {
-        displayName: trimmedName,
-        photoURL: editPhotoURL || null,
-      });
+      try {
+        await updateProfile(currentUser, { displayName: trimmedName });
+      } catch {}
       await setDoc(
         doc(db, "users", currentUser.uid),
         { name: trimmedName, photoURL: editPhotoURL || "" },
@@ -93,26 +115,12 @@ export default function Account() {
       setProfileMessage("You must be signed in.");
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      setProfileMessage("Photo too big. Please pick a photo under 2MB.");
-      return;
-    }
     try {
       setProfileSaving(true);
-      setProfileMessage("Uploading profile photo...");
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("upload_preset", "strongmarket");
-      const response = await fetch(
-        `https://api.cloudinary.com/v1_1/hvssq0f/image/upload`,
-        { method: "POST", body: formData }
-      );
-      const result = await response.json();
-      if (!response.ok || !result.secure_url) {
-        throw new Error(result?.error?.message || "Upload failed");
-      }
-      setEditPhotoURL(result.secure_url as string);
-      setProfileMessage("Profile photo uploaded. Tap Save Changes to apply it.");
+      setProfileMessage("Compressing photo...");
+      const photoUrl = await compressImage(file, 600);
+      setEditPhotoURL(photoUrl);
+      setProfileMessage("Photo ready. Tap Save Changes to apply it.");
     } catch (error) {
       console.error("Profile photo upload error:", error);
       setProfileMessage(error instanceof Error ? error.message : "Unable to upload profile photo.");
@@ -190,7 +198,7 @@ export default function Account() {
           <h2>Profile</h2>
           <div>
             {profile?.photoURL || user.photoURL ? (
-              <img src={profile?.photoURL || user.photoURL || ""} alt={profile?.name || user.displayName || "Profile"} width="96" height="96" />
+              <img src={profile?.photoURL || user.photoURL || ""} alt={profile?.name || user.displayName || "Profile"} width="96" height="96" style={{ borderRadius: "50%", objectFit: "cover" }} />
             ) : (
               <div aria-label="Profile placeholder" style={{ width: "96px", height: "96px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "50%", fontSize: "2rem", fontWeight: "700", background: "#f1f5f9" }}>
                 {(profile?.name || user.displayName || "C").charAt(0).toUpperCase()}
@@ -222,11 +230,12 @@ export default function Account() {
               </div>
               <div>
                 <label htmlFor="profilePhoto">Profile Photo</label>
-                <input id="profilePhoto" type="file" accept="image/png,image/jpeg,image/webp" onChange={handleProfilePhotoUpload} disabled={profileSaving} />
+                <input id="profilePhoto" type="file" accept="image/*" onChange={handleProfilePhotoUpload} disabled={profileSaving} />
+                <p style={{ fontSize: "12px", color: "#666" }}>Any phone photo works - it will be auto-shrunk.</p>
               </div>
               {editPhotoURL && (
                 <div>
-                  <img src={editPhotoURL} alt="Profile preview" width="120" height="120" />
+                  <img src={editPhotoURL} alt="Profile preview" width="120" height="120" style={{ borderRadius: "50%", objectFit: "cover" }} />
                 </div>
               )}
               <div>
