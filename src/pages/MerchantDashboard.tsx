@@ -75,18 +75,12 @@ export default function MerchantDashboard() {
     }
     setUploadingLogo(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("upload_preset", "strongmarket");
-      const res = await fetch(`https://api.cloudinary.com/v1_1/hvssq0f/image/upload`, {
-        method: "POST",
-        body: formData,
+      const logoUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(new Error("Could not read file"));
+        reader.readAsDataURL(file);
       });
-      const data = await res.json();
-      if (!res.ok || !data.secure_url) {
-        throw new Error(data?.error?.message || "Upload failed");
-      }
-      const logoUrl = data.secure_url as string;
       await updateDoc(doc(db, "users", user.uid), { storeLogoUrl: logoUrl });
       setStoreLogoUrl(logoUrl);
       alert("Store logo updated! Buyers will now see this logo, not your face.");
