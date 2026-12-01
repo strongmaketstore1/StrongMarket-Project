@@ -35,18 +35,43 @@ export default function MerchantStore() {
         return;
       }
       try {
-        const merchantSnap = await getDoc(doc(db, "users", merchantId));
-        if (!merchantSnap.exists()) {
-          throw new Error("Merchant not found.");
-        }
-        setMerchant(merchantSnap.data() as MerchantProfile);
-        const productsQuery = query(collection(db, "products"), where("merchantId", "==", merchantId));
+        // 1. Get products FIRST - this proves the store exists
+        const productsQuery = query(
+          collection(db, "products"),
+          where("merchantId", "==", merchantId)
+        );
         const productsSnapshot = await getDocs(productsQuery);
-        const merchantProducts = productsSnapshot.docs.map((productDoc) => ({
-          id: productDoc.id,
-          ...productDoc.data(),
-        } as Product));
+        const merchantProducts = productsSnapshot.docs.map(
+          (productDoc) => ({
+            id: productDoc.id,
+            ...productDoc.data(),
+          } as Product)
+        );
         setProducts(merchantProducts);
+
+        // 2. Try to get merchant profile - but DON'T fail if blocked
+        try {
+          const merchantSnap = await getDoc(doc(db, "users", merchantId));
+          if (merchantSnap.exists()) {
+            setMerchant(merchantSnap.data() as MerchantProfile);
+            return;
+          }
+        } catch (profileError) {
+          console.log("Profile blocked by rules, using product info:", profileError);
+        }
+
+        // 3. FALLBACK: Build merchant from the products themselves
+        if (merchantProducts.length > 0) {
+          const first = merchantProducts[0] as any;
+          setMerchant({
+            name: first.merchantName || first.sellerName || first.storeName || "CHILVO Merchant",
+            storeName: first.storeName || first.merchantName || "",
+            photoURL: first.merchantPhoto || first.sellerPhoto || "",
+          });
+        } else {
+          // No products AND no profile = truly not found
+          setMerchant(null);
+        }
       } catch (error) {
         console.error("Unable to load merchant store:", error);
       } finally {
