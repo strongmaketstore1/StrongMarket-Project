@@ -35,6 +35,19 @@ export default function ProductCard({
 
         <p>{product.shortDescription}</p>
 
+        {/* ✅ NEW: Merchant store link */}
+        {product.merchantId && (
+          <p style={{ fontSize: "13px", margin: "8px 0 0" }}>
+            Sold by{" "}
+            <Link
+              to={`/merchant/${product.merchantId}`}
+              style={{ color: "#1d4ed8", fontWeight: 600, textDecoration: "none" }}
+            >
+              Visit Store →
+            </Link>
+          </p>
+        )}
+
         <div className="product-meta">
           <div>
             <strong>
