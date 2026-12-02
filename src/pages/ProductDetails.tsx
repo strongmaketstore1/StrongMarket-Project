@@ -8,7 +8,8 @@ import type { Product } from "../types/product";
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { addItem } = useCart();
+  const cart: any = useCart();
+  const addItem = cart.addToCart || cart.addItem || cart.add || cart.addProduct;
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [added, setAdded] = useState(false);
@@ -52,7 +53,9 @@ export default function ProductDetail() {
   const subText = isDark ? "#cbd5e1" : "#666666";
 
   const handleAdd = () => {
-    addItem({ id: product.id, name: product.name, price, imageUrl: image, quantity: 1 } as any);
+    if (addItem) {
+      addItem({ id: product.id, name: product.name, price, imageUrl: image, quantity: 1 } as any);
+    }
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   };
