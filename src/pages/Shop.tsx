@@ -24,13 +24,16 @@ const PAGE_SIZE = 12;
 const categories: {
   label: string;
   value: CategoryFilter;
+  tagline: string;
+  icon: string;
+  gradient: string;
 }[] = [
-  { label: "All Products", value: "all" },
-  { label: "Templates", value: "templates" },
-  { label: "AI Prompt Packs", value: "prompt-packs" },
-  { label: "Ebooks", value: "ebooks" },
-  { label: "Design", value: "design" },
-  { label: "Music", value: "music" },
+  { label: "All Products", value: "all", tagline: "Everything in CHILVO", icon: "✦", gradient: "linear-gradient(135deg,#111111,#434343)" },
+  { label: "Templates", value: "templates", tagline: "Edit & ship in minutes", icon: "▦", gradient: "linear-gradient(135deg,#7c3aed,#4f46e5)" },
+  { label: "AI Prompt Packs", value: "prompt-packs", tagline: "2,000+ prompts that work", icon: "✧", gradient: "linear-gradient(135deg,#f97316,#ea580c)" },
+  { label: "Ebooks", value: "ebooks", tagline: "Learn faster. Grow smarter.", icon: "◩", gradient: "linear-gradient(135deg,#059669,#065f46)" },
+  { label: "Design", value: "design", tagline: "Designs that look expensive", icon: "⬢", gradient: "linear-gradient(135deg,#db2777,#9333ea)" },
+  { label: "Music", value: "music", tagline: "Royalty-free beats & sounds", icon: "♫", gradient: "linear-gradient(135deg,#0ea5e9,#0369a1)" },
 ];
 
 const sortOptions: {
@@ -220,18 +223,31 @@ export default function Shop() {
           />
         </div>
 
-        <div className="category-filter">
-          {categories.map((category) => (
-            <button
-              key={category.value}
-              type="button"
-              className={selectedCategory === category.value ? "active" : ""}
-              onClick={() => changeCategory(category.value)}
-              style={selectedCategory === category.value ? {} : { background: cardBg, color: text }}
-            >
-              {category.label}
-            </button>
-          ))}
+        {/* REDESIGNED CATEGORIES - Premium Cards */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "14px", margin: "0 0 28px" }}>
+          {categories.map((category) => {
+            const isActive = selectedCategory === category.value;
+            const count = category.value === "all" ? allProducts.filter(isVisible).length : allProducts.filter((p) => isVisible(p) && normalizeCategory((p as any).category) === category.value).length;
+            return (
+              <button
+                key={category.value}
+                type="button"
+                onClick={() => changeCategory(category.value)}
+                style={{
+                  textAlign: "left", cursor: "pointer", padding: "16px", borderRadius: "18px",
+                  border: isActive ? "2px solid #111" : isDark ? "1px solid #334155" : "1px solid #e5e7eb",
+                  background: isActive ? category.gradient : cardBg, color: isActive ? "#fff" : text,
+                  boxShadow: isActive ? "0 12px 24px rgba(0,0,0,0.18)" : "0 2px 8px rgba(0,0,0,0.04)",
+                  transition: "all 0.2s"
+                }}
+              >
+                <div style={{ fontSize: "28px", marginBottom: "10px" }}>{category.icon}</div>
+                <div style={{ fontWeight: 800, fontSize: "16px", lineHeight: 1.2 }}>{category.label}</div>
+                <div style={{ fontSize: "13px", opacity: 0.85, marginTop: "4px", lineHeight: 1.4 }}>{category.tagline}</div>
+                <div style={{ fontSize: "12px", fontWeight: 700, marginTop: "12px", opacity: 0.9 }}>{count} products →</div>
+              </button>
+            );
+          })}
         </div>
 
         <div className="shop-sort">
