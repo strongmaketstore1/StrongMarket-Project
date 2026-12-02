@@ -30,7 +30,7 @@ const categories: {
 }[] = [
   { label: "All Products", value: "all", tagline: "Everything in CHILVO", icon: "✦", gradient: "linear-gradient(135deg,#111111,#434343)" },
   { label: "Templates", value: "templates", tagline: "Edit & ship in minutes", icon: "▦", gradient: "linear-gradient(135deg,#7c3aed,#4f46e5)" },
-  { label: "AI Prompt Packs", value: "prompt-packs", tagline: "2,000+ prompts that work", icon: "✧", gradient: "linear-gradient(135deg,#f97316,#ea580c)" },
+  { label: "AI Prompt Packs", value: "prompt-packs", tagline: "Prompts for content, art & work", icon: "✧", gradient: "linear-gradient(135deg,#f97316,#ea580c)" },
   { label: "Ebooks", value: "ebooks", tagline: "Learn faster. Grow smarter.", icon: "◩", gradient: "linear-gradient(135deg,#059669,#065f46)" },
   { label: "Design", value: "design", tagline: "Designs that look expensive", icon: "⬢", gradient: "linear-gradient(135deg,#db2777,#9333ea)" },
   { label: "Music", value: "music", tagline: "Royalty-free beats & sounds", icon: "♫", gradient: "linear-gradient(135deg,#0ea5e9,#0369a1)" },
@@ -68,7 +68,6 @@ function normalizeCategory(raw: any): string {
   return s;
 }
 
-// Only show approved products. Old products with no status still show.
 function isVisible(p: any): boolean {
   if (!p.status) return true;
   return p.status === "approved";
@@ -109,7 +108,6 @@ export default function Shop() {
     };
   }, []);
 
-  // Read ?category= from URL (from Home page)
   useEffect(() => {
     const cat = searchParams.get("category");
     if (cat === "templates" || cat === "prompt-packs" || cat === "ebooks" || cat === "design" || cat === "music") {
@@ -123,14 +121,11 @@ export default function Shop() {
     if (q) setSearchTerm(q);
   }, [searchParams]);
 
-  // Debounce search - wait 300ms after typing
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(searchTerm), 300);
     return () => clearTimeout(t);
   }, [searchTerm]);
 
-  // Load ALL products once - no orderBy, so products without createdAt still show
-  // Filtering is done in app, not in Firestore, so no composite index needed
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -157,7 +152,6 @@ export default function Shop() {
 
   const search = debouncedSearch.trim().toLowerCase();
 
-  // Filter + sort in app
   const filteredProducts = allProducts
     .filter((p) => isVisible(p))
     .filter((p) => {
@@ -223,7 +217,7 @@ export default function Shop() {
           />
         </div>
 
-        {/* REDESIGNED CATEGORIES - Premium Cards */}
+        {/* OPTION 2 - ALL CARDS ALWAYS COLORED */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "14px", margin: "0 0 28px" }}>
           {categories.map((category) => {
             const isActive = selectedCategory === category.value;
@@ -235,16 +229,18 @@ export default function Shop() {
                 onClick={() => changeCategory(category.value)}
                 style={{
                   textAlign: "left", cursor: "pointer", padding: "16px", borderRadius: "18px",
-                  border: isActive ? "2px solid #111" : isDark ? "1px solid #334155" : "1px solid #e5e7eb",
-                  background: isActive ? category.gradient : cardBg, color: isActive ? "#fff" : text,
-                  boxShadow: isActive ? "0 12px 24px rgba(0,0,0,0.18)" : "0 2px 8px rgba(0,0,0,0.04)",
+                  border: isActive ? "3px solid #fff" : "2px solid rgba(255,255,255,0.25)",
+                  outline: isActive ? "2px solid #111" : "none",
+                  background: category.gradient, color: "#fff",
+                  boxShadow: isActive ? "0 12px 24px rgba(0,0,0,0.25)" : "0 6px 14px rgba(0,0,0,0.12)",
+                  transform: isActive ? "scale(1.02)" : "scale(1)",
                   transition: "all 0.2s"
                 }}
               >
                 <div style={{ fontSize: "28px", marginBottom: "10px" }}>{category.icon}</div>
                 <div style={{ fontWeight: 800, fontSize: "16px", lineHeight: 1.2 }}>{category.label}</div>
-                <div style={{ fontSize: "13px", opacity: 0.85, marginTop: "4px", lineHeight: 1.4 }}>{category.tagline}</div>
-                <div style={{ fontSize: "12px", fontWeight: 700, marginTop: "12px", opacity: 0.9 }}>{count} products →</div>
+                <div style={{ fontSize: "13px", opacity: 0.9, marginTop: "4px", lineHeight: 1.4 }}>{category.tagline}</div>
+                <div style={{ fontSize: "12px", fontWeight: 700, marginTop: "12px", opacity: 0.95 }}>{count} products →</div>
               </button>
             );
           })}
