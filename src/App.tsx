@@ -87,6 +87,16 @@ function Home({ isDark }: { isDark: boolean }) {
   const textColor = isDark ? "#ffffff" : "#111111";
   const subText = isDark ? "#e2e8f0" : "#555555";
 
+  // HOMEPAGE CATEGORIES - ALL COLORED (Option 2)
+  const homeCategories = [
+    { label: "Templates", to: "/shop?category=templates", desc: "Ready-to-use templates for work, content, and projects.", icon: "▦", gradient: "linear-gradient(135deg,#7c3aed,#4f46e5)", badge: "BESTSELLER" },
+    { label: "AI Prompt Packs", to: "/shop?category=prompt-packs", desc: "Ready-to-use prompts for smarter, faster workflows.", icon: "✧", gradient: "linear-gradient(135deg,#f97316,#ea580c)", badge: "NEW" },
+    { label: "Ebooks", to: "/shop?category=ebooks", desc: "Guides, ebooks and practical knowledge for growth.", icon: "◩", gradient: "linear-gradient(135deg,#059669,#065f46)", badge: "POPULAR" },
+    { label: "Design", to: "/shop?category=design", desc: "Logo packs, flyers, UI kits and design assets.", icon: "⬢", gradient: "linear-gradient(135deg,#db2777,#9333ea)", badge: "TRENDING" },
+    { label: "Music", to: "/shop?category=music", desc: "Beats, songs and sound packs.", icon: "♫", gradient: "linear-gradient(135deg,#0ea5e9,#0369a1)", badge: "FRESH" },
+    { label: "All Products", to: "/shop", desc: "Browse everything in CHILVO in one place.", icon: "✦", gradient: "linear-gradient(135deg,#111111,#434343)", badge: "VIEW ALL" },
+  ];
+
   return (
     <main style={{ width: "100%", boxSizing: "border-box", overflowX: "hidden", background: isDark ? "#0f172a" : "#ffffff", color: textColor }}>
       <section className="hero" id="home" style={{ padding: "28px 16px 24px", display: "flex", flexDirection: "column", gap: "24px", width: "100%", boxSizing: "border-box" }}>
@@ -141,66 +151,26 @@ function Home({ isDark }: { isDark: boolean }) {
           </p>
         </div>
 
+        {/* REDESIGNED HOMEPAGE CATEGORIES - ALL COLORED */}
         <div className="category-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", width: "100%", boxSizing: "border-box" }}>
-          <Link
-            className="category-card"
-            to="/shop?category=templates"
-            style={{ padding: "16px 12px", borderRadius: "12px", display: "block", boxSizing: "border-box", background: isDark ? "#1e293b" : "#ffffff", color: textColor }}
-          >
-            <span>01</span>
-            <h3 style={{ fontSize: "15px", margin: "10px 0 6px", lineHeight: "1.3", color: textColor }}>Templates</h3>
-            <p style={{ fontSize: "12px", lineHeight: "1.5", margin: 0, color: subText }}>
-              Ready-to-use templates for work, content, and projects.
-            </p>
-          </Link>
-
-          <Link
-            className="category-card"
-            to="/shop?category=prompt-packs"
-            style={{ padding: "16px 12px", borderRadius: "12px", display: "block", boxSizing: "border-box", background: isDark ? "#1e293b" : "#ffffff", color: textColor }}
-          >
-            <span>02</span>
-            <h3 style={{ fontSize: "15px", margin: "10px 0 6px", lineHeight: "1.3", color: textColor }}>AI Prompt Packs</h3>
-            <p style={{ fontSize: "12px", lineHeight: "1.5", margin: 0, color: subText }}>
-              Ready-to-use prompts for smarter, faster workflows.
-            </p>
-          </Link>
-
-          <Link
-            className="category-card"
-            to="/shop?category=ebooks"
-            style={{ padding: "16px 12px", borderRadius: "12px", display: "block", boxSizing: "border-box", background: isDark ? "#1e293b" : "#ffffff", color: textColor }}
-          >
-            <span>03</span>
-            <h3 style={{ fontSize: "15px", margin: "10px 0 6px", lineHeight: "1.3", color: textColor }}>Ebooks</h3>
-            <p style={{ fontSize: "12px", lineHeight: "1.5", margin: 0, color: subText }}>
-              Guides, ebooks and practical knowledge for growth.
-            </p>
-          </Link>
-
-          <Link
-            className="category-card"
-            to="/shop?category=design"
-            style={{ padding: "16px 12px", borderRadius: "12px", display: "block", boxSizing: "border-box", background: isDark ? "#1e293b" : "#ffffff", color: textColor }}
-          >
-            <span>04</span>
-            <h3 style={{ fontSize: "15px", margin: "10px 0 6px", lineHeight: "1.3", color: textColor }}>Design</h3>
-            <p style={{ fontSize: "12px", lineHeight: "1.5", margin: 0, color: subText }}>
-              Logo packs, flyers, UI kits and design assets.
-            </p>
-          </Link>
-
-          <Link
-            className="category-card"
-            to="/shop?category=music"
-            style={{ padding: "16px 12px", borderRadius: "12px", display: "block", boxSizing: "border-box", background: isDark ? "#1e293b" : "#ffffff", color: textColor }}
-          >
-            <span>05</span>
-            <h3 style={{ fontSize: "15px", margin: "10px 0 6px", lineHeight: "1.3", color: textColor }}>Music</h3>
-            <p style={{ fontSize: "12px", lineHeight: "1.5", margin: 0, color: subText }}>
-              Beats, songs and sound packs.
-            </p>
-          </Link>
+          {homeCategories.map((cat) => (
+            <Link
+              key={cat.label}
+              className="category-card"
+              to={cat.to}
+              style={{ padding: "16px 14px", borderRadius: "18px", display: "block", boxSizing: "border-box", background: cat.gradient, color: "#ffffff", textDecoration: "none", boxShadow: "0 8px 18px rgba(0,0,0,0.14)" }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                <span style={{ fontSize: "28px" }}>{cat.icon}</span>
+                <span style={{ fontSize: "9px", fontWeight: 800, letterSpacing: "0.5px", background: "rgba(255,255,255,0.25)", padding: "4px 7px", borderRadius: "999px" }}>{cat.badge}</span>
+              </div>
+              <h3 style={{ fontSize: "16px", margin: "12px 0 6px", lineHeight: "1.3", color: "#ffffff" }}>{cat.label}</h3>
+              <p style={{ fontSize: "12px", lineHeight: "1.5", margin: "0 0 12px", color: "rgba(255,255,255,0.9)" }}>
+                {cat.desc}
+              </p>
+              <span style={{ fontSize: "12px", fontWeight: 800, background: "#ffffff", color: "#111111", padding: "7px 10px", borderRadius: "999px", display: "inline-block" }}>Shop Now →</span>
+            </Link>
+          ))}
         </div>
 
         <div className="product-grid" style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "20px" }}>
