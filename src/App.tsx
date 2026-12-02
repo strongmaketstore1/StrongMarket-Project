@@ -144,7 +144,7 @@ function Home({ isDark }: { isDark: boolean }) {
             <div style={{ fontSize: "32px" }}>🎁</div>
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 900, fontSize: "15px", color: textColor }}>Premium Digital Collection</div>
-              <div style={{ fontSize: "12px", color: subText, marginTop: "2px" }}>Curated resources. Instant delivery. No waiting.</div>
+              <div style={{ fontSize: "12px", color: subText, marginTop: "2px" }}>Curated resources. Instant delivery.</div>
             </div>
             <Link to="/shop" style={{ background: "#111", color: "#fff", padding: "10px 14px", borderRadius: "999px", fontSize: "12px", fontWeight: 800, textDecoration: "none", whiteSpace: "nowrap" }}>View →</Link>
           </div>
