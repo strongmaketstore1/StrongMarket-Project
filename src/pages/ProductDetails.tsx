@@ -24,17 +24,24 @@ export default function ProductDetail() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    const timeout = setTimeout(() => {
+      if (!cancelled) setLoading(false);
+    }, 5000);
+
     async function load() {
       if (!id) return;
       setLoading(true);
       try {
         const snap = await getDoc(doc(db, "products", id));
+        if (cancelled) return;
         if (snap.exists()) setProduct({ id: snap.id, ...(snap.data() as any) } as Product);
         else setProduct(null);
-      } catch (e) { console.error(e); }
-      finally { setLoading(false); }
+      } catch (e) { console.error(e); if (!cancelled) setProduct(null); }
+      finally { if (!cancelled) setLoading(false); }
     }
     void load();
+    return () => { cancelled = true; clearTimeout(timeout); };
   }, [id]);
 
   if (loading) return <div style={{ padding: "40px 16px", textAlign: "center" }}>Loading product...</div>;
