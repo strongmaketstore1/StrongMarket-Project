@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
 import { useCart } from "../context/CartContext";
 import type { Product } from "../types/product";
+
+const slug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();
@@ -25,17 +27,29 @@ export default function ProductDetail() {
 
   useEffect(() => {
     let cancelled = false;
-    const timeout = setTimeout(() => {
-      if (!cancelled) setLoading(false);
-    }, 5000);
+    const timeout = setTimeout(() => { if (!cancelled) setLoading(false); }, 8000);
 
     async function load() {
       if (!id) return;
       setLoading(true);
       try {
+        // 1. Try direct ID first
         const snap = await getDoc(doc(db, "products", id));
         if (cancelled) return;
-        if (snap.exists()) setProduct({ id: snap.id, ...(snap.data() as any) } as Product);
+        if (snap.exists()) {
+          setProduct({ id: snap.id, ...(snap.data() as any) } as Product);
+          setLoading(false);
+          return;
+        }
+        // 2. Fallback: load all and match by id, name, or slug
+        const all = await getDocs(collection(db, "products"));
+        if (cancelled) return;
+        const found = all.docs.find((d) => {
+          const data: any = d.data();
+          const name = (data.name || data.title || "").toString();
+          return d.id === id || name === id || slug(name) === slug(decodeURIComponent(id)) || slug(name) === id;
+        });
+        if (found) setProduct({ id: found.id, ...(found.data() as any) } as Product);
         else setProduct(null);
       } catch (e) { console.error(e); if (!cancelled) setProduct(null); }
       finally { if (!cancelled) setLoading(false); }
@@ -70,13 +84,11 @@ export default function ProductDetail() {
 
   return (
     <main style={{ background: bg, color: text, minHeight: "100vh", paddingBottom: "32px" }}>
-      {/* TOP BAR */}
       <div style={{ padding: "16px", display: "flex", alignItems: "center", gap: "12px" }}>
         <button onClick={() => navigate(-1)} style={{ background: cardBg, border: "1px solid #e5e7eb", borderRadius: "999px", padding: "8px 14px", cursor: "pointer", color: text, fontWeight: 700 }}>← Back</button>
         <span style={{ background: "linear-gradient(135deg,#7c3aed,#4f46e5)", color: "#fff", padding: "6px 12px", borderRadius: "999px", fontSize: "11px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.5px" }}>{category}</span>
       </div>
 
-      {/* IMAGE - FIXED: no more huge white space */}
       <div style={{ padding: "0 16px" }}>
         <div style={{ background: "linear-gradient(135deg,#0f172a,#1e1b4b,#4c1d95)", borderRadius: "20px", padding: "16px", position: "relative", overflow: "hidden" }}>
           <span style={{ position: "absolute", top: "12px", left: "12px", background: "#000", color: "#fff", padding: "6px 10px", borderRadius: "999px", fontSize: "11px", fontWeight: 800, zIndex: 2 }}>⚡ INSTANT DOWNLOAD</span>
@@ -89,7 +101,6 @@ export default function ProductDetail() {
         </div>
       </div>
 
-      {/* TITLE + PRICE CARD */}
       <div style={{ padding: "16px" }}>
         <h1 style={{ fontSize: "28px", lineHeight: "1.15", margin: "0 0 8px", fontWeight: 900 }}>{product.name}</h1>
         <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "14px", color: subText, marginBottom: "14px" }}>
@@ -120,7 +131,6 @@ export default function ProductDetail() {
           </div>
         </div>
 
-        {/* SELLER */}
         <div style={{ background: cardBg, border: "1px solid #e5e7eb", borderRadius: "18px", padding: "16px", marginTop: "14px" }}>
           <div style={{ fontSize: "11px", fontWeight: 800, letterSpacing: "1px", color: "#2563eb", marginBottom: "6px" }}>SOLD BY</div>
           <div style={{ fontSize: "20px", fontWeight: 900 }}>{seller}</div>
@@ -128,7 +138,6 @@ export default function ProductDetail() {
           <Link to={`/store/${(product as any).sellerId || ""}`} style={{ display: "inline-block", border: "1px solid #ddd", padding: "10px 16px", borderRadius: "999px", color: text, textDecoration: "none", fontWeight: 700 }}>Visit Store →</Link>
         </div>
 
-        {/* ABOUT */}
         <div style={{ marginTop: "20px" }}>
           <h2 style={{ fontSize: "22px", margin: "0 0 8px" }}>About this product</h2>
           <p style={{ fontSize: "15px", lineHeight: "1.7", color: subText }}>{product.description || "A complete digital product. Download instantly after payment."}</p>
