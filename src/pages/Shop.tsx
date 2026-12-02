@@ -197,15 +197,38 @@ export default function Shop() {
 
   return (
     <main className="shop-page" style={{ background: bg, color: text, minHeight: "100vh" }}>
-      <section className="shop-hero" style={{ background: bg, color: text }}>
-        <p className="eyebrow">CHILVO</p>
-        <h1 style={{ color: text }}>Explore our digital marketplace.</h1>
-        <p style={{ color: subText }}>
+      {/* NEW PREMIUM SHOP HERO - matches Homepage */}
+      <section style={{ background: "linear-gradient(135deg,#0f172a 0%,#1e1b4b 45%,#4c1d95 100%)", padding: "30px 16px 26px", color: "#fff", borderRadius: "0 0 24px 24px", margin: "0 0 20px" }}>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.25)", padding: "6px 12px", borderRadius: "999px", fontSize: "11px", fontWeight: 700, letterSpacing: "0.5px" }}>
+          <span>🛍️</span> CHILVO MARKETPLACE • INSTANT ACCESS
+        </div>
+
+        <h1 style={{ fontSize: "32px", lineHeight: "1.1", margin: "14px 0 10px", color: "#fff", fontWeight: 900 }}>
+          Explore our<br />
+          digital <span style={{ background: "linear-gradient(90deg,#facc15,#f97316)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>marketplace.</span>
+        </h1>
+
+        <p style={{ fontSize: "14px", lineHeight: "1.6", color: "rgba(255,255,255,0.85)", margin: "0 0 16px" }}>
           Discover useful digital products created to help you learn, create, work, and grow.
         </p>
+
+        <div style={{ display: "flex", gap: "8px" }}>
+          <div style={{ flex: 1, background: "rgba(255,255,255,0.1)", borderRadius: "12px", padding: "10px", textAlign: "center" }}>
+            <div style={{ fontSize: "16px", fontWeight: 900 }}>⚡ Instant</div>
+            <div style={{ fontSize: "11px", opacity: 0.8 }}>Delivery</div>
+          </div>
+          <div style={{ flex: 1, background: "rgba(255,255,255,0.1)", borderRadius: "12px", padding: "10px", textAlign: "center" }}>
+            <div style={{ fontSize: "16px", fontWeight: 900 }}>✓ Secure</div>
+            <div style={{ fontSize: "11px", opacity: 0.8 }}>Checkout</div>
+          </div>
+          <div style={{ flex: 1, background: "rgba(255,255,255,0.1)", borderRadius: "12px", padding: "10px", textAlign: "center" }}>
+            <div style={{ fontSize: "16px", fontWeight: 900 }}>∞ Lifetime</div>
+            <div style={{ fontSize: "11px", opacity: 0.8 }}>Access</div>
+          </div>
+        </div>
       </section>
 
-      <section className="shop-content">
+      <section className="shop-content" style={{ padding: "0 16px 32px" }}>
         <div className="shop-search" style={{ width: "100%", maxWidth: "700px", margin: "0 auto 20px" }}>
           <input
             type="search"
@@ -217,7 +240,7 @@ export default function Shop() {
           />
         </div>
 
-        {/* OPTION 2 - ALL CARDS ALWAYS COLORED */}
+        {/* ALL CARDS ALWAYS COLORED */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "14px", margin: "0 0 28px" }}>
           {categories.map((category) => {
             const isActive = selectedCategory === category.value;
