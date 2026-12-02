@@ -49,7 +49,6 @@ import {
   useCart,
 } from "./context/CartContext";
 
-// ✅ NEW ADMIN - chilvodigital@gmail.com
 const ADMIN_UID = "QUBuXshWukX4FpUyPnMpjF3GGji2";
 const ADMIN_EMAIL = "chilvodigital@gmail.com";
 
@@ -87,7 +86,6 @@ function Home({ isDark }: { isDark: boolean }) {
   const textColor = isDark ? "#ffffff" : "#111111";
   const subText = isDark ? "#e2e8f0" : "#555555";
 
-  // HOMEPAGE CATEGORIES - ALL COLORED (Option 2)
   const homeCategories = [
     { label: "Templates", to: "/shop?category=templates", desc: "Ready-to-use templates for work, content, and projects.", icon: "▦", gradient: "linear-gradient(135deg,#7c3aed,#4f46e5)", badge: "BESTSELLER" },
     { label: "AI Prompt Packs", to: "/shop?category=prompt-packs", desc: "Ready-to-use prompts for smarter, faster workflows.", icon: "✧", gradient: "linear-gradient(135deg,#f97316,#ea580c)", badge: "NEW" },
@@ -99,59 +97,69 @@ function Home({ isDark }: { isDark: boolean }) {
 
   return (
     <main style={{ width: "100%", boxSizing: "border-box", overflowX: "hidden", background: isDark ? "#0f172a" : "#ffffff", color: textColor }}>
-      <section className="hero" id="home" style={{ padding: "28px 16px 24px", display: "flex", flexDirection: "column", gap: "24px", width: "100%", boxSizing: "border-box" }}>
-        <div className="hero-content" style={{ width: "100%", boxSizing: "border-box" }}>
-          <p className="eyebrow" style={{ margin: "0 0 10px", fontSize: "11px", letterSpacing: "1px" }}>
-            DIGITAL PRODUCTS. INSTANT ACCESS.
-          </p>
+      {/* NEW PREMIUM HERO */}
+      <section className="hero" id="home" style={{ padding: "0", display: "flex", flexDirection: "column", gap: "0", width: "100%", boxSizing: "border-box" }}>
+        <div style={{ background: "linear-gradient(135deg,#0f172a 0%,#1e1b4b 45%,#4c1d95 100%)", padding: "32px 16px 28px", color: "#fff" }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.25)", padding: "6px 12px", borderRadius: "999px", fontSize: "11px", fontWeight: 700, letterSpacing: "0.5px" }}>
+            <span>⭐</span> TRUSTED BY 1,000+ CREATORS • INSTANT ACCESS
+          </div>
 
-          <h1 style={{ fontSize: "32px", lineHeight: "1.15", margin: "0 0 12px", wordBreak: "break-word", overflowWrap: "break-word", color: textColor }}>
-            Discover digital products
-            <span style={{ display: "block", color: "#1d4ed8" }}> built to move you forward.</span>
+          <h1 style={{ fontSize: "34px", lineHeight: "1.1", margin: "16px 0 10px", color: "#fff", fontWeight: 900 }}>
+            Digital products<br />
+            built to move<br />
+            <span style={{ background: "linear-gradient(90deg,#facc15,#f97316)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>you forward.</span>
           </h1>
 
-          <p className="hero-text" style={{ fontSize: "14px", lineHeight: "1.6", color: subText, margin: "0 0 18px" }}>
-            Explore premium templates, AI prompt packs, ebooks, design and music
-            designed for modern life and business.
+          <p style={{ fontSize: "14px", lineHeight: "1.6", color: "rgba(255,255,255,0.85)", margin: "0 0 18px" }}>
+            Premium templates, AI prompt packs, ebooks, design & music. Buy once. Download instantly. Use forever.
           </p>
 
-          <div className="hero-actions" style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-            <Link className="primary-btn" to="/shop" style={{ padding: "12px 18px", fontSize: "14px", borderRadius: "8px" }}>
-              Explore Products
+          <div style={{ display: "flex", gap: "10px", marginBottom: "18px" }}>
+            <Link to="/shop" style={{ flex: 1, textAlign: "center", background: "#fff", color: "#111", padding: "14px 12px", borderRadius: "12px", fontWeight: 800, fontSize: "14px", textDecoration: "none" }}>
+              Explore Products →
             </Link>
+            <Link to="/shop?category=templates" style={{ flex: 1, textAlign: "center", background: "rgba(255,255,255,0.15)", color: "#fff", border: "1px solid rgba(255,255,255,0.3)", padding: "14px 12px", borderRadius: "12px", fontWeight: 700, fontSize: "14px", textDecoration: "none" }}>
+              Templates
+            </Link>
+          </div>
 
-            <Link className="secondary-btn" to="/shop" style={{ padding: "12px 18px", fontSize: "14px", borderRadius: "8px", background: isDark ? "#1e293b" : "#ffffff", color: textColor, border: "1px solid #ddd" }}>
-              Browse Categories
-            </Link>
+          <div style={{ display: "flex", gap: "8px" }}>
+            <div style={{ flex: 1, background: "rgba(255,255,255,0.1)", borderRadius: "12px", padding: "10px", textAlign: "center" }}>
+              <div style={{ fontSize: "18px", fontWeight: 900 }}>⚡ Instant</div>
+              <div style={{ fontSize: "11px", opacity: 0.8 }}>Delivery</div>
+            </div>
+            <div style={{ flex: 1, background: "rgba(255,255,255,0.1)", borderRadius: "12px", padding: "10px", textAlign: "center" }}>
+              <div style={{ fontSize: "18px", fontWeight: 900 }}>✓ Secure</div>
+              <div style={{ fontSize: "11px", opacity: 0.8 }}>Checkout</div>
+            </div>
+            <div style={{ flex: 1, background: "rgba(255,255,255,0.1)", borderRadius: "12px", padding: "10px", textAlign: "center" }}>
+              <div style={{ fontSize: "18px", fontWeight: 900 }}>∞ Lifetime</div>
+              <div style={{ fontSize: "11px", opacity: 0.8 }}>Access</div>
+            </div>
           </div>
         </div>
 
-        <div className="hero-card" style={{ width: "100%", boxSizing: "border-box", padding: "28px 20px", borderRadius: "16px", background: isDark ? "#1e293b" : "#0f172a", color: "#ffffff", position: "relative", overflow: "hidden" }}>
-          <div className="card-glow"></div>
-
-          <p style={{ fontSize: "11px", letterSpacing: "1px", margin: "0 0 8px", color: "#93c5fd" }}>FEATURED</p>
-
-          <h2 style={{ fontSize: "24px", lineHeight: "1.2", margin: "0 0 8px", color: "#ffffff" }}>Premium Digital Collection</h2>
-
-          <span style={{ fontSize: "13px", color: "#cbd5e1" }}>
-            Curated resources. Instant delivery.
-          </span>
+        <div style={{ padding: "16px", background: isDark ? "#0f172a" : "#fff" }}>
+          <div style={{ background: isDark ? "#1e293b" : "#fef3c7", border: isDark ? "1px solid #334155" : "1px solid #fde68a", borderRadius: "16px", padding: "16px", display: "flex", gap: "12px", alignItems: "center" }}>
+            <div style={{ fontSize: "32px" }}>🎁</div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 900, fontSize: "15px", color: textColor }}>Premium Digital Collection</div>
+              <div style={{ fontSize: "12px", color: subText, marginTop: "2px" }}>Curated resources. Instant delivery. No waiting.</div>
+            </div>
+            <Link to="/shop" style={{ background: "#111", color: "#fff", padding: "10px 14px", borderRadius: "999px", fontSize: "12px", fontWeight: 800, textDecoration: "none", whiteSpace: "nowrap" }}>View →</Link>
+          </div>
         </div>
       </section>
 
-      <section className="categories" id="categories" style={{ padding: "24px 16px 32px", width: "100%", boxSizing: "border-box" }}>
+      <section className="categories" id="categories" style={{ padding: "8px 16px 32px", width: "100%", boxSizing: "border-box" }}>
         <div className="section-heading" style={{ marginBottom: "18px" }}>
           <p className="eyebrow" style={{ margin: "0 0 6px" }}>EXPLORE</p>
-
           <h2 style={{ fontSize: "24px", margin: "0 0 6px", lineHeight: "1.2", color: textColor }}>Shop by category</h2>
-
           <p style={{ fontSize: "13px", color: subText, margin: 0, lineHeight: "1.5" }}>
-            Find the digital resources you need without
-            the clutter.
+            Find the digital resources you need without the clutter.
           </p>
         </div>
 
-        {/* REDESIGNED HOMEPAGE CATEGORIES - ALL COLORED */}
         <div className="category-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", width: "100%", boxSizing: "border-box" }}>
           {homeCategories.map((cat) => (
             <Link
@@ -188,7 +196,6 @@ function Home({ isDark }: { isDark: boolean }) {
 
 function CartButton() {
   const { itemCount } = useCart();
-
   return (
     <Link className="cart-btn" to="/cart" aria-label="Cart" style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", background: "#111111", color: "#ffffff", width: "42px", height: "42px", borderRadius: "10px", textDecoration: "none" }}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -235,7 +242,6 @@ function AppContent() {
 
   useEffect(() => {
     let unsubUser: (() => void) | undefined;
-
     const unsubscribeAuth = onAuthStateChanged(
       auth,
       (currentUser) => {
@@ -243,20 +249,16 @@ function AppContent() {
           unsubUser();
           unsubUser = undefined;
         }
-
         setUser(currentUser);
-
         setIsAdmin(
           currentUser?.uid === ADMIN_UID ||
           currentUser?.email === ADMIN_EMAIL,
         );
-
         if (!currentUser) {
           setMerchantStatus("none");
           setIsAdmin(false);
           return;
         }
-
         unsubUser = onSnapshot(
           doc(db, "users", currentUser.uid),
           (userSnapshot) => {
@@ -290,7 +292,6 @@ function AppContent() {
         );
       }
     );
-
     return () => {
       unsubscribeAuth();
       if (unsubUser) unsubUser();
@@ -312,11 +313,9 @@ function AppContent() {
     const confirmed = window.confirm(
       "Are you sure you want to permanently delete your account? This cannot be undone.",
     );
-
     if (!confirmed) {
       return;
     }
-
     try {
       await deleteAccount();
       setMobileMenuOpen(false);
@@ -324,7 +323,6 @@ function AppContent() {
       navigate("/");
     } catch (error) {
       console.error(error);
-
       alert(
         "Unable to delete your account. You may need to sign in again before deleting your account.",
       );
@@ -405,33 +403,27 @@ function AppContent() {
             <Link to="/" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
               <span>🏠</span> Home
             </Link>
-
             <Link to="/shop" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
               <span>🛍️</span> Shop
             </Link>
-
             <Link to="/shop" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
               <span>🗂️</span> Categories
             </Link>
-
             {merchantStatus !== "approved" && merchantStatus !== "pending" && (
               <Link to="/merchant/apply" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
                 <span>🏪</span> Become a Merchant
               </Link>
             )}
-
             {merchantStatus === "pending" && (
               <div style={{ ...navLinkStyle, color: "#60a5fa", cursor: "default" }}>
                 <span>⏳</span> Merchant Application Pending...
               </div>
             )}
-
             {user ? (
               <>
                 <Link to="/account" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
                   <span>👤</span> My Account
                 </Link>
-
                 {merchantStatus === "approved" && (
                   <Link
                     to="/merchant/dashboard"
@@ -441,7 +433,6 @@ function AppContent() {
                     <span>📊</span> Merchant Dashboard
                   </Link>
                 )}
-
                 {isAdmin && (
                   <>
                     <Link
@@ -467,14 +458,12 @@ function AppContent() {
                     </Link>
                   </>
                 )}
-
                 <button type="button" onClick={() => {
                   setMobileMenuOpen(false);
                   void handleLogout();
                 }} style={{ ...navLinkStyle, background: "none", border: "none", borderBottom: "1px solid #f0f0f0", textAlign: "left", cursor: "pointer" }}>
                   <span>🚪</span> Logout
                 </button>
-
                 <button type="button" onClick={() => {
                   setMobileMenuOpen(false);
                   void handleDeleteAccount();
@@ -487,21 +476,17 @@ function AppContent() {
                 <Link to="/login" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
                   <span>🔑</span> Login
                 </Link>
-
                 <Link to="/register" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
                   <span>✍️</span> Register
                 </Link>
               </>
             )}
-
             <Link to="/about" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
               <span>ℹ️</span> About
             </Link>
-
             <Link to="/privacy-policy" onClick={() => setMobileMenuOpen(false)} style={{ ...navLinkStyle, borderBottom: "none" }}>
               <span>🔒</span> Privacy Policy
             </Link>
-
             <button
               type="button"
               onClick={() => setIsDark(!isDark)}
@@ -547,13 +532,11 @@ function AppContent() {
                 style={{ height: "38px", width: "auto" }}
               />
             </Link>
-
             <p style={{ color: isDark ? "#e2e8f0" : "#555555" }}>
               Premium digital products. Simple.
               Accessible. Instant.
             </p>
           </div>
-
           <p style={{ color: isDark ? "#94a3b8" : "#666666" }}>
             © 2026 CHILVO. All rights reserved.
           </p>
