@@ -57,21 +57,26 @@ export default function ProductDetails() {
     return () => { cancelled = true; clearTimeout(timeout); };
   }, [id]);
 
-  // SOLD BY - look up real store name from merchant's user doc
+  // SOLD BY - a UID is not a name. Use real name, else merchantEmail, else CHILVO Seller
+  const looksLikeUid = (s: any) => typeof s === "string" && s.length >= 20 && !s.includes(" ") && !s.includes("@") && /^[A-Za-z0-9_-]+$/.test(s);
+  const prettyEmail = (email: string) => email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
   useEffect(() => {
     if (!product) return;
     const direct = (product as any).sellerName || (product as any).storeName || (product as any).shopName || (product as any).merchantName;
-    if (direct) { setSeller(direct); return; }
-    const mid = (product as any).merchantId || (product as any).sellerId;
-    if (!mid) { setSeller("CHILVO Seller"); return; }
-    // Don't show the raw UID while we look it up
-    setSeller("CHILVO Seller");
+    if (direct && !looksLikeUid(direct)) { setSeller(direct); return; }
+    const mid = (product as any).merchantId || (product as any).sellerId || (looksLikeUid(direct) ? direct : "");
+    const emailFallback = (product as any).merchantEmail ? prettyEmail((product as any).merchantEmail) : "";
+    if (!mid) { setSeller(emailFallback || "CHILVO Seller"); return; }
+    setSeller(emailFallback || "CHILVO Seller");
     getDoc(doc(db, "users", mid)).then((s) => {
       if (s.exists()) {
         const d: any = s.data();
-        setSeller(d.storeName || d.shopName || d.businessName || d.displayName || d.name || d.store || "CHILVO Seller");
+        const name = d.storeName || d.shopName || d.businessName || d.displayName || d.name || d.store;
+        if (name && !looksLikeUid(name)) setSeller(name);
+        else if (d.email) setSeller(prettyEmail(d.email));
       }
-    }).catch(() => setSeller("CHILVO Seller"));
+    }).catch(() => {});
   }, [product]);
 
   if (loading) return <div style={{ padding: "40px 16px", textAlign: "center" }}>Loading product...</div>;
