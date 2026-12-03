@@ -1,142 +1,67 @@
-import { useEffect, useState } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
-import { doc, getDoc, collection, getDocs } from "firebase/firestore";
-import { db } from "../firebase";
-import { useCart } from "../context/CartContext";
+import { Link } from "react-router-dom";
 import type { Product } from "../types/product";
 
-const slug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+interface ProductCardProps {
+  product: Product;
+}
 
-export default function ProductDetails() {
-  const { productId } = useParams<{ productId: string }>();
-  const id = productId;
-  const navigate = useNavigate();
-  const cart: any = useCart();
-  const addItem = cart.addToCart || cart.addItem || cart.add || cart.addProduct;
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [added, setAdded] = useState(false);
+function getCategoryStyle(category: string) {
+  const c = (category || "").toLowerCase();
+  if (c.includes("template")) return { bg: "#ede9fe", color: "#6d28d9", label: "Templates", emoji: "▦" };
+  if (c.includes("prompt")) return { bg: "#ffedd5", color: "#ea580c", label: "AI Prompt Pack", emoji: "✧" };
+  if (c.includes("ebook") || c.includes("guide") || c.includes("course")) return { bg: "#d1fae5", color: "#047857", label: "Ebook", emoji: "◩" };
+  if (c.includes("design")) return { bg: "#fce7f3", color: "#be185d", label: "Design", emoji: "⬢" };
+  if (c.includes("music")) return { bg: "#e0f2fe", color: "#0369a1", label: "Music", emoji: "♫" };
+  return { bg: "#f3f4f6", color: "#111827", label: category.replace("-", " "), emoji: "✦" };
+}
 
-  const [isDark, setIsDark] = useState(() => {
-    try { return localStorage.getItem("chilvo-theme") === "dark"; } catch { return false; }
-  });
-  useEffect(() => {
-    const check = () => { try { setIsDark(localStorage.getItem("chilvo-theme") === "dark"); } catch {} };
-    window.addEventListener("storage", check);
-    return () => window.removeEventListener("storage", check);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const timeout = setTimeout(() => { if (!cancelled) setLoading(false); }, 8000);
-    async function load() {
-      if (!id) return;
-      setLoading(true);
-      try {
-        const snap = await getDoc(doc(db, "products", id));
-        if (cancelled) return;
-        if (snap.exists()) {
-          setProduct({ id: snap.id, ...(snap.data() as any) } as Product);
-          setLoading(false);
-          return;
-        }
-        const all = await getDocs(collection(db, "products"));
-        if (cancelled) return;
-        const found = all.docs.find((d) => {
-          const data: any = d.data();
-          const name = (data.name || data.title || "").toString();
-          return d.id === id || name === id || slug(name) === slug(decodeURIComponent(id));
-        });
-        if (found) setProduct({ id: found.id, ...(found.data() as any) } as Product);
-        else setProduct(null);
-      } catch (e) { console.error(e); if (!cancelled) setProduct(null); }
-      finally { if (!cancelled) setLoading(false); }
-    }
-    void load();
-    return () => { cancelled = true; clearTimeout(timeout); };
-  }, [id]);
-
-  if (loading) return <div style={{ padding: "40px 16px", textAlign: "center" }}>Loading product...</div>;
-  if (!product) return <div style={{ padding: "40px 16px", textAlign: "center" }}>Product not found.<br/>ID: {id}<br/><br/><Link to="/shop">Back to Shop</Link></div>;
-
-  const price = typeof product.price === "number" ? product.price : Number((product as any).price || 0);
-  const rating = (product as any).rating ?? 5.0;
-  const reviews = (product as any).reviewCount ?? 0;
-  const seller = (product as any).sellerName || (product as any).storeName || (product as any).merchantId || "CHILVO Seller";
-  const category = ((product as any).category || "Templates").toString();
-  const image = (product as any).image || (product as any).imageUrl || "";
-  const desc = (product as any).description || (product as any).shortDescription || "A complete digital product from CHILVO. Instant download after payment.";
-
-  const bg = isDark ? "#0f172a" : "#f8fafc";
-  const cardBg = isDark ? "#1e293b" : "#ffffff";
-  const text = isDark ? "#ffffff" : "#111111";
-  const subText = isDark ? "#cbd5e1" : "#666666";
-
-  const handleAdd = () => {
-    if (addItem) {
-      addItem({ id: product.id, name: product.name, price, imageUrl: image, image, quantity: 1 } as any);
-    }
-    setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
-  };
-  const handleBuyNow = () => { handleAdd(); navigate("/cart"); };
-
+export default function ProductCard({ product }: ProductCardProps) {
+  const cat = getCategoryStyle(product.category || "");
+  const rating = product.rating ?? 5;
+  const reviews = product.reviewCount ?? 0;
+  const price = product.price ?? 0;
   return (
-    <main style={{ background: bg, color: text, minHeight: "100vh", paddingBottom: "32px" }}>
-      <div style={{ padding: "16px", display: "flex", alignItems: "center", gap: "12px" }}>
-        <button onClick={() => navigate(-1)} style={{ background: cardBg, border: "1px solid #e5e7eb", borderRadius: "999px", padding: "8px 14px", cursor: "pointer", color: text, fontWeight: 700 }}>← Back</button>
-        <span style={{ background: "linear-gradient(135deg,#7c3aed,#4f46e5)", color: "#fff", padding: "6px 12px", borderRadius: "999px", fontSize: "11px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.5px" }}>{category}</span>
-      </div>
-      <div style={{ padding: "0 16px" }}>
-        <div style={{ background: "linear-gradient(135deg,#0f172a,#1e1b4b,#4c1d95)", borderRadius: "20px", padding: "16px", position: "relative", overflow: "hidden" }}>
-          <span style={{ position: "absolute", top: "12px", left: "12px", background: "#000", color: "#fff", padding: "6px 10px", borderRadius: "999px", fontSize: "11px", fontWeight: 800, zIndex: 2 }}>⚡ INSTANT DOWNLOAD</span>
-          <span style={{ position: "absolute", top: "12px", right: "12px", background: "#fff", color: "#111", padding: "6px 10px", borderRadius: "999px", fontSize: "12px", fontWeight: 800, zIndex: 2 }}>★ {Number(rating).toFixed(1)}</span>
-          {image ? (
-            <img src={image} alt={product.name} style={{ width: "100%", height: "280px", objectFit: "contain", borderRadius: "12px", background: "#fff", display: "block" }} />
+    <article className="product-card" style={{ background: "#fff", borderRadius: "20px", overflow: "hidden", border: "1px solid #eef2f7", boxShadow: "0 8px 24px rgba(15,23,42,0.08)", display: "flex", flexDirection: "column" }}>
+      <Link to={`/product/${product.id}`} style={{ textDecoration: "none", display: "block" }}>
+        <div style={{ width: "100%", height: "210px", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: product.image ? "#f8fafc" : "linear-gradient(135deg,#7c3aed,#4f46e5)", position: "relative" }}>
+          {product.image ? (
+            <img src={product.image} alt={product.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
           ) : (
-            <div style={{ height: "280px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "60px", background: "#fff", borderRadius: "12px" }}>📦</div>
+            <div style={{ textAlign: "center", color: "#fff", padding: "20px" }}>
+              <div style={{ fontSize: "48px", marginBottom: "8px" }}>{cat.emoji}</div>
+              <div style={{ fontSize: "13px", fontWeight: 800, letterSpacing: "1px", textTransform: "uppercase" }}>{cat.label}</div>
+              <div style={{ fontSize: "12px", opacity: 0.9, marginTop: "6px", lineHeight: 1.4 }}>{product.name}</div>
+            </div>
           )}
+          <div style={{ position: "absolute", top: "12px", left: "12px", display: "flex", gap: "6px" }}>
+            <span style={{ background: "#111", color: "#fff", fontSize: "10px", fontWeight: 800, padding: "6px 9px", borderRadius: "999px", letterSpacing: "0.5px" }}>{product.featured ? "⭐ FEATURED" : "INSTANT DOWNLOAD"}</span>
+          </div>
+          <div style={{ position: "absolute", top: "12px", right: "12px", background: "#fff", borderRadius: "999px", padding: "6px 9px", fontSize: "11px", fontWeight: 800, boxShadow: "0 4px 12px rgba(0,0,0,0.15)" }}>★ {rating.toFixed(1)}</div>
+        </div>
+      </Link>
+      <div className="product-info" style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "8px", flex: 1 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <span style={{ background: cat.bg, color: cat.color, fontSize: "11px", fontWeight: 800, padding: "5px 10px", borderRadius: "999px", textTransform: "uppercase", letterSpacing: "0.4px" }}>{cat.emoji} {cat.label}</span>
+          <span style={{ fontSize: "12px", color: "#6b7280", fontWeight: 600 }}>★ {rating.toFixed(1)} ({reviews})</span>
+        </div>
+        <h3 style={{ fontSize: "17px", lineHeight: 1.3, margin: 0, color: "#111", fontWeight: 800 }}>
+          <Link to={`/product/${product.id}`} style={{ color: "#111", textDecoration: "none" }}>{product.name}</Link>
+        </h3>
+        {product.shortDescription && (
+          <p style={{ fontSize: "13px", lineHeight: 1.5, color: "#6b7280", margin: 0, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{product.shortDescription}</p>
+        )}
+        {product.merchantId && (
+          <p style={{ fontSize: "12px", margin: "2px 0 0", color: "#6b7280" }}>Sold by <Link to={`/merchant/${product.merchantId}`} style={{ color: "#1d4ed8", fontWeight: 700, textDecoration: "none" }}>Visit Store →</Link></p>
+        )}
+        <div style={{ marginTop: "auto", paddingTop: "10px", borderTop: "1px solid #f3f4f6", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
+          <div>
+            <div style={{ fontSize: "11px", color: "#9ca3af", fontWeight: 700, letterSpacing: "0.5px" }}>PRICE</div>
+            <strong style={{ fontSize: "20px", color: "#111", lineHeight: 1.1 }}>{price.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+            <div style={{ fontSize: "11px", color: "#059669", fontWeight: 700 }}>✓ Instant access</div>
+          </div>
+          <Link to={`/product/${product.id}`} style={{ background: "#111", color: "#fff", padding: "11px 14px", borderRadius: "999px", fontSize: "13px", fontWeight: 800, textDecoration: "none", whiteSpace: "nowrap" }}>View →</Link>
         </div>
       </div>
-      <div style={{ padding: "16px" }}>
-        <h1 style={{ fontSize: "28px", lineHeight: "1.15", margin: "0 0 8px", fontWeight: 900 }}>{product.name}</h1>
-        <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "14px", color: subText, marginBottom: "14px" }}>
-          <span style={{ color: "#f59e0b" }}>★★★★★</span>
-          <b style={{ color: text }}>{Number(rating).toFixed(1)}</b>
-          <span>({reviews} reviews)</span>
-          <span>•</span>
-          <span>⚡ Instant access</span>
-        </div>
-        <p style={{ fontSize: "15px", lineHeight: "1.6", color: subText, margin: "0 0 16px" }}>{desc}</p>
-        <div style={{ background: cardBg, border: "1px solid #e5e7eb", borderRadius: "18px", padding: "16px", boxShadow: "0 8px 20px rgba(0,0,0,0.06)" }}>
-          <div style={{ display: "flex", alignItems: "baseline", gap: "10px" }}>
-            <span style={{ fontSize: "32px", fontWeight: 900 }}>${price.toFixed(2)}</span>
-            <span style={{ fontSize: "13px", color: "#16a34a", fontWeight: 700 }}>✓ Instant access</span>
-          </div>
-          <div style={{ fontSize: "12px", color: subText, margin: "4px 0 14px" }}>One-time payment • Lifetime access • No shipping</div>
-          <button onClick={handleAdd} style={{ width: "100%", padding: "14px", borderRadius: "12px", border: "none", background: "#111", color: "#fff", fontSize: "16px", fontWeight: 800, cursor: "pointer" }}>
-            {added ? "✓ Added to Cart!" : "Add to Cart"}
-          </button>
-          <button onClick={handleBuyNow} style={{ width: "100%", padding: "14px", borderRadius: "12px", border: "none", background: "linear-gradient(90deg,#facc15,#f97316)", color: "#111", fontSize: "16px", fontWeight: 900, cursor: "pointer", marginTop: "10px" }}>
-            Buy Now →
-          </button>
-          <div style={{ display: "flex", gap: "8px", marginTop: "14px" }}>
-            <div style={{ flex: 1, background: isDark ? "#0f172a" : "#f8fafc", borderRadius: "10px", padding: "10px", textAlign: "center", fontSize: "12px" }}><b>⚡ Instant</b><br />Delivery</div>
-            <div style={{ flex: 1, background: isDark ? "#0f172a" : "#f8fafc", borderRadius: "10px", padding: "10px", textAlign: "center", fontSize: "12px" }}><b>✓ Secure</b><br />Checkout</div>
-            <div style={{ flex: 1, background: isDark ? "#0f172a" : "#f8fafc", borderRadius: "10px", padding: "10px", textAlign: "center", fontSize: "12px" }}><b>∞ Lifetime</b><br />Access</div>
-          </div>
-        </div>
-        <div style={{ background: cardBg, border: "1px solid #e5e7eb", borderRadius: "18px", padding: "16px", marginTop: "14px" }}>
-          <div style={{ fontSize: "11px", fontWeight: 800, letterSpacing: "1px", color: "#2563eb", marginBottom: "6px" }}>SOLD BY</div>
-          <div style={{ fontSize: "20px", fontWeight: 900 }}>{seller}</div>
-          <div style={{ fontSize: "13px", color: subText, margin: "4px 0 12px" }}>Digital products on CHILVO</div>
-          <Link to={`/merchant/${(product as any).merchantId || (product as any).sellerId || ""}`} style={{ display: "inline-block", border: "1px solid #ddd", padding: "10px 16px", borderRadius: "999px", color: text, textDecoration: "none", fontWeight: 700 }}>Visit Store →</Link>
-        </div>
-        <div style={{ marginTop: "20px" }}>
-          <h2 style={{ fontSize: "22px", margin: "0 0 8px" }}>About this product</h2>
-          <p style={{ fontSize: "15px", lineHeight: "1.7", color: subText }}>{desc}</p>
-        </div>
-      </div>
-    </main>
+    </article>
   );
 }
