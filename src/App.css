@@ -841,3 +841,18 @@ a[href*="cart"] {
   border: none !important;
   box-shadow: none !important;
   }
+/* Cart icon - black in light mode, white in dark mode */
+.cart-btn svg {
+  stroke: #111111 !important;
+}
+.cart-btn svg circle {
+  fill: #111111 !important;
+  stroke: none !important;
+}
+
+body.dark-mode .cart-btn svg {
+  stroke: #ffffff !important;
+}
+body.dark-mode .cart-btn svg circle {
+  fill: #ffffff !important;
+  }
