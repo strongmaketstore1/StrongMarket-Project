@@ -1,129 +1,70 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-const FAQS = [
-  {
-    question: "What is CHILVO?",
-    answer:
-      "CHILVO is a digital marketplace for templates, AI prompt packs, and guides designed for modern life and business. No shipping, no waiting - you get instant access after purchase.",
-  },
-  {
-    question: "How do I get my product after I buy?",
-    answer:
-      "After your payment is confirmed, your product is available instantly in your account. You can download it right away from your Orders / Account page.",
-  },
-  {
-    question: "Do I need an account to buy?",
-    answer:
-      "Yes, you need a CHILVO account to buy and to access your downloads. Creating an account is free and takes less than a minute.",
-  },
-  {
-    question: "What payment methods do you accept?",
-    answer:
-      "We accept secure online payment through our checkout. You will see the available payment options at checkout before you pay.",
-  },
-  {
-    question: "Can I get a refund?",
-    answer:
-      "Because digital products are delivered instantly, refunds are handled on a case-by-case basis. If your file is broken or not as described, please contact us through the support option in your account.",
-  },
-  {
-    question: "How do I become a merchant?",
-    answer:
-      "Tap Become a Merchant in the menu and fill the application form. Once approved, you can add products, manage orders, and track your earnings from your Merchant Dashboard.",
-  },
-  {
-    question: "How do merchants get paid?",
-    answer:
-      "Merchants can track sales and earnings in the Merchant Dashboard under Sales and Earnings. Payout details are shown there after approval.",
-  },
-];
-
 export default function About() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [isDark, setIsDark] = useState(() => {
+    try {
+      return document.body.classList.contains("dark-mode") || localStorage.getItem("chilvo-theme") === "dark";
+    } catch { return false; }
+  });
+  useEffect(() => {
+    const update = () => {
+      try { setIsDark(document.body.classList.contains("dark-mode") || localStorage.getItem("chilvo-theme") === "dark"); } catch {}
+    };
+    update();
+    const obs = new MutationObserver(update);
+    obs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("storage", update);
+    return () => { obs.disconnect(); window.removeEventListener("storage", update); };
+  }, []);
+
+  const pageBg = isDark ? "#0f172a" : "#ffffff";
+  const text = isDark ? "#ffffff" : "#111111";
+  const subText = isDark ? "#cbd5e1" : "#6b7280";
+  const cardBg = isDark ? "#1e293b" : "#f9fafb";
+  const cardBorder = isDark ? "#334155" : "#e5e7eb";
+  const btnOutlineBg = isDark ? "transparent" : "#ffffff";
+  const btnOutlineText = isDark ? "#ffffff" : "#111111";
 
   return (
-    <main style={{ padding: "24px 16px 40px", maxWidth: "700px", margin: "0 auto", boxSizing: "border-box" }}>
-      <p style={{ fontSize: "11px", letterSpacing: "1px", color: "#1d4ed8", fontWeight: 700, margin: "0 0 10px" }}>
-        ABOUT CHILVO
-      </p>
-      <h1 style={{ fontSize: "32px", lineHeight: "1.15", margin: "0 0 12px" }}>
-        Premium digital products. Simple. Accessible. Instant.
+    <main style={{ maxWidth: "900px", margin: "0 auto", padding: "24px 16px 60px", fontFamily: "Inter, Arial", background: pageBg, color: text, minHeight: "70vh" }}>
+      <h1 style={{ fontSize: "34px", lineHeight: 1.15, letterSpacing: "-0.5px", margin: "0 0 16px", color: text }}>
+        Premium digital<br />products. Simple.<br />Accessible. Instant.
       </h1>
-      <p style={{ fontSize: "14px", lineHeight: "1.6", color: "#555" }}>
+      <p style={{ color: subText, fontSize: "16px", lineHeight: 1.6, margin: "0 0 32px" }}>
         CHILVO is a digital marketplace for templates, AI prompt packs, and guides designed for modern life and business. No shipping, no waiting - you get instant access after purchase.
       </p>
 
-      <h2 style={{ fontSize: "20px", margin: "24px 0 8px" }}>What we do</h2>
-      <ul style={{ fontSize: "14px", lineHeight: "1.7", color: "#333", paddingLeft: "18px" }}>
-        <li><strong>Templates</strong> - Ready-to-use templates for work, content, and projects.</li>
-        <li><strong>AI Prompt Packs</strong> - Ready-to-use prompts for smarter, faster workflows.</li>
-        <li><strong>Guides</strong> - Practical knowledge for personal and professional growth.</li>
+      <h2 style={{ fontSize: "22px", margin: "0 0 12px", color: text }}>What we do</h2>
+      <ul style={{ color: subText, fontSize: "15px", lineHeight: 1.7, paddingLeft: "20px", margin: "0 0 28px" }}>
+        <li style={{ marginBottom: "10px" }}><strong style={{ color: text }}>Templates</strong> - Ready-to-use templates for work, content, and projects.</li>
+        <li style={{ marginBottom: "10px" }}><strong style={{ color: text }}>AI Prompt Packs</strong> - Ready-to-use prompts for smarter, faster workflows.</li>
+        <li style={{ marginBottom: "10px" }}><strong style={{ color: text }}>Guides</strong> - Practical knowledge for personal and professional growth.</li>
       </ul>
 
-      <h2 style={{ fontSize: "20px", margin: "24px 0 8px" }}>Why CHILVO?</h2>
-      <p style={{ fontSize: "14px", lineHeight: "1.6", color: "#555" }}>
+      <h2 style={{ fontSize: "22px", margin: "0 0 12px", color: text }}>Why CHILVO?</h2>
+      <p style={{ color: subText, fontSize: "15px", lineHeight: 1.6, margin: "0 0 24px" }}>
         Curated resources. Instant delivery. Secure checkout. And a place for merchants to sell their own digital products.
       </p>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "24px" }}>
-        <Link to="/shop" style={{ background: "#1d4ed8", color: "#fff", padding: "12px 18px", borderRadius: "8px", textDecoration: "none", fontSize: "14px" }}>
-          Explore Products
-        </Link>
-        <Link to="/merchant/apply" style={{ border: "1px solid #ddd", padding: "12px 18px", borderRadius: "8px", textDecoration: "none", fontSize: "14px", color: "#111" }}>
-          Become a Merchant
-        </Link>
+      <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", marginBottom: "40px" }}>
+        <Link to="/shop" style={{ background: "#2563eb", color: "#fff", padding: "12px 20px", borderRadius: "10px", textDecoration: "none", fontWeight: 600, fontSize: "15px" }}>Explore Products</Link>
+        <Link to="/become-merchant" style={{ background: btnOutlineBg, color: btnOutlineText, padding: "12px 20px", borderRadius: "10px", textDecoration: "none", fontWeight: 600, fontSize: "15px", border: `1px solid ${isDark ? "#ffffff" : "#111111"}` }}>Become a Merchant</Link>
       </div>
 
-      {/* FAQ */}
-      <h2 style={{ fontSize: "22px", margin: "32px 0 4px" }}>Frequently Asked Questions</h2>
-      <p style={{ fontSize: "13px", color: "#666", margin: "0 0 16px", lineHeight: "1.5" }}>
-        Quick answers to the most common questions.
-      </p>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-        {FAQS.map((faq, index) => {
-          const isOpen = openIndex === index;
-          return (
-            <div key={faq.question} style={{ border: "1px solid #eee", borderRadius: "12px", overflow: "hidden", background: "#fff" }}>
-              <button
-                type="button"
-                onClick={() => setOpenIndex(isOpen ? null : index)}
-                aria-expanded={isOpen}
-                style={{
-                  width: "100%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "12px",
-                  textAlign: "left",
-                  background: "none",
-                  border: "none",
-                  padding: "16px",
-                  cursor: "pointer",
-                  fontSize: "14px",
-                  fontWeight: 700,
-                  color: "#111",
-                }}
-              >
-                <span>{faq.question}</span>
-                <span style={{ fontSize: "18px", flexShrink: 0, color: "#1d4ed8" }}>
-                  {isOpen ? "−" : "+"}
-                </span>
-              </button>
-              {isOpen && (
-                <p style={{ margin: 0, padding: "0 16px 16px", fontSize: "14px", lineHeight: "1.6", color: "#555" }}>
-                  {faq.answer}
-                </p>
-              )}
-            </div>
-          );
-        })}
+      <h2 style={{ fontSize: "22px", margin: "0 0 16px", color: text }}>Frequently Asked Questions</h2>
+      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        {[
+          { q: "How do I receive my product?", a: "Instantly after checkout. Your download link appears in your account and order confirmation." },
+          { q: "Can I sell on CHILVO?", a: "Yes. Apply to become a merchant, upload your digital product, and start selling." },
+          { q: "What payment methods do you accept?", a: "Secure checkout with card and other supported payment methods at checkout." },
+        ].map((f) => (
+          <div key={f.q} style={{ background: cardBg, border: `1px solid ${cardBorder}`, borderRadius: "12px", padding: "16px" }}>
+            <div style={{ fontWeight: 700, color: text, fontSize: "15px", marginBottom: "6px" }}>{f.q}</div>
+            <div style={{ color: subText, fontSize: "14px", lineHeight: 1.6 }}>{f.a}</div>
+          </div>
+        ))}
       </div>
-
-      <p style={{ fontSize: "13px", color: "#666", marginTop: "24px" }}>
-        © 2026 CHILVO. All rights reserved.
-      </p>
     </main>
   );
 }
