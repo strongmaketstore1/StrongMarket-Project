@@ -827,3 +827,8 @@ body.dark-mode #chilvo-mobile-navigation a,
 body.dark-mode #chilvo-mobile-navigation button { color: #ffffff !important; }
 body.dark-mode .product-card,
 body.dark-mode .category-card { background: #1e293b !important; border: 1px solid #334155 !important; }
+body.dark-mode .search-btn {
+  background: transparent !important;
+  color: #ffffff !important;
+  border: none !important;
+}
