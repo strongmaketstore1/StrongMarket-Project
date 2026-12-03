@@ -33,6 +33,31 @@ export default function Shop() {
   const [sort, setSort] = useState("newest");
   const [loading, setLoading] = useState(true);
 
+  // --- Dark Mode: same as Cart ---
+  const [isDark, setIsDark] = useState(() => {
+    try {
+      return document.body.classList.contains("dark-mode") || localStorage.getItem("chilvo-theme") === "dark";
+    } catch { return false; }
+  });
+  useEffect(() => {
+    const update = () => {
+      try { setIsDark(document.body.classList.contains("dark-mode") || localStorage.getItem("chilvo-theme") === "dark"); } catch {}
+    };
+    update();
+    const obs = new MutationObserver(update);
+    obs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("storage", update);
+    return () => { obs.disconnect(); window.removeEventListener("storage", update); };
+  }, []);
+
+  const pageBg = isDark ? "#0f172a" : "#ffffff";
+  const text = isDark ? "#ffffff" : "#111111";
+  const subText = isDark ? "#cbd5e1" : "#6b7280";
+  const cardBg = isDark ? "#1e293b" : "#ffffff";
+  const cardBorder = isDark ? "#334155" : "#f3f4f6";
+  const inputBg = isDark ? "#1e293b" : "#ffffff";
+  const inputBorder = isDark ? "#334155" : "#e5e7eb";
+
   // Read ?category= from Home links like /shop?category=templates
   useEffect(() => {
     const c = searchParams.get("category");
@@ -45,7 +70,17 @@ export default function Shop() {
       try {
         const q = query(collection(db, "products"), where("status", "==", "approved"));
         const snap = await getDocs(q);
-        setProducts(snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })));
+        setProducts(snap.docs.map((d) => {
+          const raw: any = d.data();
+          return {
+            id: d.id,
+            ...raw,
+            // Support both field names from Firestore
+            name: raw.name || raw.title || raw.productName || "Untitled Product",
+            price: Number(raw.price ?? raw.amount ?? raw.cost ?? 0),
+            image: raw.image || raw.imageUrl || raw.coverImage || raw.thumbnail || "",
+          };
+        }));
       } catch {}
       setLoading(false);
     })();
@@ -80,9 +115,9 @@ export default function Shop() {
   const activeLabel = CATS.find((c) => c.id === category)?.label || "All";
 
   return (
-    <main style={{ maxWidth: "1100px", margin: "0 auto", padding: "16px", fontFamily: "Inter, Arial", boxSizing: "border-box" }}>
-      <h1 style={{ fontSize: "26px", margin: "4px 0 4px", letterSpacing: "-0.5px" }}>Shop</h1>
-      <p style={{ color: "#6b7280", margin: "0 0 18px", fontSize: "14px" }}>Digital products from trusted sellers.</p>
+    <main style={{ maxWidth: "1100px", margin: "0 auto", padding: "16px", fontFamily: "Inter, Arial", boxSizing: "border-box", background: pageBg, color: text, minHeight: "70vh" }}>
+      <h1 style={{ fontSize: "26px", margin: "4px 0 4px", letterSpacing: "-0.5px", color: text }}>Shop</h1>
+      <p style={{ color: subText, margin: "0 0 18px", fontSize: "14px" }}>Digital products from trusted sellers.</p>
 
       <div style={{ position: "relative", marginBottom: "14px" }}>
         <span style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", fontSize: "16px" }}>🔍</span>
@@ -90,7 +125,7 @@ export default function Shop() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search products, sellers..."
-          style={{ width: "100%", padding: "13px 14px 13px 42px", borderRadius: "12px", border: "1px solid #e5e7eb", fontSize: "15px", boxSizing: "border-box", outline: "none", background: "#fff" }}
+          style={{ width: "100%", padding: "13px 14px 13px 42px", borderRadius: "12px", border: `1px solid ${inputBorder}`, fontSize: "15px", boxSizing: "border-box", outline: "none", background: inputBg, color: text }}
         />
       </div>
 
@@ -101,9 +136,9 @@ export default function Shop() {
             onClick={() => pickCategory(c.id)}
             style={{
               whiteSpace: "nowrap", padding: "9px 16px", borderRadius: "999px", border: "1px solid",
-              borderColor: category === c.id ? "#111827" : "#e5e7eb",
-              background: category === c.id ? "#111827" : "#fff",
-              color: category === c.id ? "#fff" : "#111827",
+              borderColor: category === c.id ? (isDark ? "#ffffff" : "#111827") : inputBorder,
+              background: category === c.id ? (isDark ? "#ffffff" : "#111827") : inputBg,
+              color: category === c.id ? (isDark ? "#111111" : "#fff") : text,
               fontSize: "13px", fontWeight: 600, cursor: "pointer",
             }}
           >
@@ -112,17 +147,17 @@ export default function Shop() {
         ))}
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "12px 0", borderTop: "1px solid #f3f4f6", borderBottom: "1px solid #f3f4f6", marginBottom: "18px" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "12px 0", borderTop: `1px solid ${cardBorder}`, borderBottom: `1px solid ${cardBorder}`, marginBottom: "18px" }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: "18px" }}>{activeLabel}</h2>
-          <p style={{ margin: "2px 0 0", fontSize: "13px", color: "#6b7280" }}>{filtered.length} product{filtered.length === 1 ? "" : "s"}</p>
+          <h2 style={{ margin: 0, fontSize: "18px", color: text }}>{activeLabel}</h2>
+          <p style={{ margin: "2px 0 0", fontSize: "13px", color: subText }}>{filtered.length} product{filtered.length === 1 ? "" : "s"}</p>
         </div>
         <label style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
-          <span style={{ fontSize: "13px", fontWeight: 600, color: "#374151", whiteSpace: "nowrap" }}>Sort</span>
+          <span style={{ fontSize: "13px", fontWeight: 600, color: subText, whiteSpace: "nowrap" }}>Sort</span>
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            style={{ padding: "9px 10px", borderRadius: "10px", border: "1px solid #e5e7eb", background: "#fff", fontSize: "13px", fontWeight: 600, cursor: "pointer", outline: "none" }}
+            style={{ padding: "9px 10px", borderRadius: "10px", border: `1px solid ${inputBorder}`, background: inputBg, color: text, fontSize: "13px", fontWeight: 600, cursor: "pointer", outline: "none" }}
           >
             <option value="newest">Newest First</option>
             <option value="price-low">Price: Low to High</option>
@@ -133,26 +168,26 @@ export default function Shop() {
       </div>
 
       {loading ? (
-        <p style={{ color: "#6b7280" }}>Loading products...</p>
+        <p style={{ color: subText }}>Loading products...</p>
       ) : filtered.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "50px 0", color: "#6b7280" }}>
+        <div style={{ textAlign: "center", padding: "50px 0", color: subText }}>
           <p style={{ fontSize: "32px", margin: 0 }}>🔍</p>
-          <p style={{ fontWeight: 700, color: "#111827", margin: "10px 0 4px" }}>No products found</p>
+          <p style={{ fontWeight: 700, color: text, margin: "10px 0 4px" }}>No products found</p>
           <p style={{ margin: 0, fontSize: "14px" }}>Try a different search or category.</p>
         </div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: "16px" }}>
           {filtered.map((p) => (
-            <Link key={p.id} to={`/product/${p.id}`} style={{ textDecoration: "none", color: "inherit", background: "#fff", border: "1px solid #f3f4f6", borderRadius: "14px", overflow: "hidden" }}>
+            <Link key={p.id} to={`/product/${p.id}`} style={{ textDecoration: "none", color: text, background: cardBg, border: `1px solid ${cardBorder}`, borderRadius: "14px", overflow: "hidden", display: "block" }}>
               <div style={{ aspectRatio: "1 / 1", background: "#f9fafb", overflow: "hidden" }}>
                 {p.image && <img src={p.image} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
               </div>
               <div style={{ padding: "12px" }}>
-                <div style={{ fontWeight: 700, fontSize: "14px", lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "36px" }}>{p.name}</div>
-                <div style={{ fontSize: "12px", color: "#6b7280", marginTop: "4px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                <div style={{ fontWeight: 700, fontSize: "14px", lineHeight: 1.3, color: text, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "36px" }}>{p.name}</div>
+                <div style={{ fontSize: "12px", color: subText, marginTop: "4px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                   {p.sellerName || p.storeName || p.merchantName || "CHILVO Seller"}
                 </div>
-                <div style={{ fontWeight: 800, marginTop: "8px" }}>${Number(p.price || 0).toFixed(2)}</div>
+                <div style={{ fontWeight: 800, marginTop: "8px", color: text, fontSize: "15px" }}>${Number(p.price || 0).toFixed(2)}</div>
               </div>
             </Link>
           ))}
