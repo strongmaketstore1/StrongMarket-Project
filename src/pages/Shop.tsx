@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "../firebase";
 
@@ -26,11 +26,19 @@ const CATS = [
 ];
 
 export default function Shop() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("newest");
   const [loading, setLoading] = useState(true);
+
+  // Read ?category= from Home links like /shop?category=templates
+  useEffect(() => {
+    const c = searchParams.get("category");
+    if (c && CATS.some((x) => x.id === c)) setCategory(c);
+    else if (!c) setCategory("all");
+  }, [searchParams]);
 
   useEffect(() => {
     (async () => {
@@ -42,6 +50,12 @@ export default function Shop() {
       setLoading(false);
     })();
   }, []);
+
+  const pickCategory = (id: string) => {
+    setCategory(id);
+    if (id === "all") setSearchParams({});
+    else setSearchParams({ category: id });
+  };
 
   const filtered = useMemo(() => {
     let list = [...products];
@@ -67,11 +81,9 @@ export default function Shop() {
 
   return (
     <main style={{ maxWidth: "1100px", margin: "0 auto", padding: "16px", fontFamily: "Inter, Arial", boxSizing: "border-box" }}>
-      {/* HEADER */}
       <h1 style={{ fontSize: "26px", margin: "4px 0 4px", letterSpacing: "-0.5px" }}>Shop</h1>
       <p style={{ color: "#6b7280", margin: "0 0 18px", fontSize: "14px" }}>Digital products from trusted sellers.</p>
 
-      {/* SEARCH */}
       <div style={{ position: "relative", marginBottom: "14px" }}>
         <span style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", fontSize: "16px" }}>🔍</span>
         <input
@@ -82,12 +94,11 @@ export default function Shop() {
         />
       </div>
 
-      {/* CATEGORIES */}
       <div style={{ display: "flex", gap: "8px", overflowX: "auto", paddingBottom: "4px", marginBottom: "16px", scrollbarWidth: "none" }}>
         {CATS.map((c) => (
           <button
             key={c.id}
-            onClick={() => setCategory(c.id)}
+            onClick={() => pickCategory(c.id)}
             style={{
               whiteSpace: "nowrap", padding: "9px 16px", borderRadius: "999px", border: "1px solid",
               borderColor: category === c.id ? "#111827" : "#e5e7eb",
@@ -101,13 +112,11 @@ export default function Shop() {
         ))}
       </div>
 
-      {/* PROFESSIONAL TOOLBAR — Count left, Sort right */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "12px 0", borderTop: "1px solid #f3f4f6", borderBottom: "1px solid #f3f4f6", marginBottom: "18px" }}>
         <div>
           <h2 style={{ margin: 0, fontSize: "18px" }}>{activeLabel}</h2>
           <p style={{ margin: "2px 0 0", fontSize: "13px", color: "#6b7280" }}>{filtered.length} product{filtered.length === 1 ? "" : "s"}</p>
         </div>
-
         <label style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
           <span style={{ fontSize: "13px", fontWeight: 600, color: "#374151", whiteSpace: "nowrap" }}>Sort</span>
           <select
@@ -123,7 +132,6 @@ export default function Shop() {
         </label>
       </div>
 
-      {/* GRID */}
       {loading ? (
         <p style={{ color: "#6b7280" }}>Loading products...</p>
       ) : filtered.length === 0 ? (
