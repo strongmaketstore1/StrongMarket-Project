@@ -832,3 +832,12 @@ body.dark-mode .search-btn {
   color: #ffffff !important;
   border: none !important;
 }
+.cart-btn,
+.cart-button,
+.cart-icon,
+a[href*="cart"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  }
