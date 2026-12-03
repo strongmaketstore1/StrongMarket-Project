@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
-import { addDoc, collection } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../firebase";
 
 const CLOUD = "hvssq06f";
@@ -19,6 +19,7 @@ async function uploadToCloudinary(file: File, type: "image" | "raw") {
 export default function MerchantAddProduct() {
   const [userId, setUserId] = useState("");
   const [userEmail, setUserEmail] = useState("");
+  const [merchantName, setMerchantName] = useState("");
   const [name, setName] = useState("");
   const [category, setCategory] = useState("templates");
   const [license, setLicense] = useState("personal");
@@ -31,8 +32,22 @@ export default function MerchantAddProduct() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const un = onAuthStateChanged(auth, (u) => {
-      if (u) { setUserId(u.uid); setUserEmail(u.email || ""); }
+    const un = onAuthStateChanged(auth, async (u) => {
+      if (u) {
+        setUserId(u.uid);
+        setUserEmail(u.email || "");
+        // Best name we have: profile -> user doc -> email prefix
+        let best = u.displayName || "";
+        try {
+          const s = await getDoc(doc(db, "users", u.uid));
+          if (s.exists()) {
+            const d: any = s.data();
+            best = d.storeName || d.shopName || d.businessName || d.displayName || d.name || best;
+          }
+        } catch {}
+        if (!best && u.email) best = u.email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+        setMerchantName(best || "CHILVO Seller");
+      }
     });
     return () => un();
   }, []);
@@ -59,6 +74,9 @@ export default function MerchantAddProduct() {
         cloudinaryFileRef: fileUp.public_id,
         merchantId: userId,
         merchantEmail: userEmail,
+        sellerName: merchantName || "CHILVO Seller",
+        storeName: merchantName || "CHILVO Seller",
+        merchantName: merchantName || "CHILVO Seller",
         status: "pending",
         rejectReason: "",
         createdAt: new Date().toISOString(),
@@ -89,7 +107,6 @@ export default function MerchantAddProduct() {
             <option value="music">Music</option>
           </select>
         </label>
-
         {category === "music" && (
           <label><strong>License - For Music Only</strong>
             <select style={input} value={license} onChange={(e) => setLicense(e.target.value)}>
@@ -99,7 +116,6 @@ export default function MerchantAddProduct() {
             <span style={{ fontSize: "12px", color: "#666" }}>This tells buyers what they are allowed to do with your beat/song.</span>
           </label>
         )}
-
         <label><strong>Price (USD)</strong><input style={input} type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="9.99" /></label>
         <label><strong>Short Description</strong><input style={input} value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} placeholder="One line for shop listing" /></label>
         <label><strong>Full Description</strong><textarea style={{ ...input, minHeight: "90px" }} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What will buyer get?" /></label>
