@@ -20,6 +20,7 @@ export default function MerchantAddProduct() {
   const [userId, setUserId] = useState("");
   const [userEmail, setUserEmail] = useState("");
   const [merchantName, setMerchantName] = useState("");
+  const [storeNameInput, setStoreNameInput] = useState("");
   const [name, setName] = useState("");
   const [category, setCategory] = useState("templates");
   const [license, setLicense] = useState("personal");
@@ -36,7 +37,6 @@ export default function MerchantAddProduct() {
       if (u) {
         setUserId(u.uid);
         setUserEmail(u.email || "");
-        // Best name we have: profile -> user doc -> email prefix
         let best = u.displayName || "";
         try {
           const s = await getDoc(doc(db, "users", u.uid));
@@ -47,6 +47,8 @@ export default function MerchantAddProduct() {
         } catch {}
         if (!best && u.email) best = u.email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
         setMerchantName(best || "CHILVO Seller");
+        // Pre-fill the box so merchant can just leave it or fix it
+        if (best) setStoreNameInput(best);
       }
     });
     return () => un();
@@ -60,6 +62,7 @@ export default function MerchantAddProduct() {
     try {
       const img = await uploadToCloudinary(imageFile, "image");
       const fileUp = await uploadToCloudinary(productFile, "raw");
+      const finalSellerName = storeNameInput.trim() || merchantName || "CHILVO Seller";
       await addDoc(collection(db, "products"), {
         name: name.trim(),
         category,
@@ -74,9 +77,9 @@ export default function MerchantAddProduct() {
         cloudinaryFileRef: fileUp.public_id,
         merchantId: userId,
         merchantEmail: userEmail,
-        sellerName: merchantName || "CHILVO Seller",
-        storeName: merchantName || "CHILVO Seller",
-        merchantName: merchantName || "CHILVO Seller",
+        sellerName: finalSellerName,
+        storeName: finalSellerName,
+        merchantName: finalSellerName,
         status: "pending",
         rejectReason: "",
         createdAt: new Date().toISOString(),
@@ -85,6 +88,7 @@ export default function MerchantAddProduct() {
       setName(""); setPrice(""); setShortDescription(""); setDescription("");
       setImageFile(null); setProductFile(null);
       setCategory("templates"); setLicense("personal");
+      // Keep the store name so merchant doesn't retype it next time
     } catch (err: any) { setMsg(err.message || "Failed to add product."); }
     finally { setBusy(false); }
   }
@@ -97,6 +101,7 @@ export default function MerchantAddProduct() {
       <p style={{ color: "#666" }}>Upload your product. Admin will review it before it goes live.</p>
       {msg && <p style={{ background: "#eef2ff", padding: "12px", borderRadius: "10px" }}>{msg}</p>}
       <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+        <label><strong>Your Store / Seller Name</strong><input style={input} value={storeNameInput} onChange={(e) => setStoreNameInput(e.target.value)} placeholder="e.g. Bethel Org" /></label>
         <label><strong>Product Name</strong><input style={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Professional CV Template" /></label>
         <label><strong>Category</strong>
           <select style={input} value={category} onChange={(e) => setCategory(e.target.value)}>
