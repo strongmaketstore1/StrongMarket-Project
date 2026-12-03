@@ -97,23 +97,19 @@ function Home({ isDark }: { isDark: boolean }) {
 
   return (
     <main style={{ width: "100%", boxSizing: "border-box", overflowX: "hidden", background: isDark ? "#0f172a" : "#ffffff", color: textColor }}>
-      {/* NEW PREMIUM HERO */}
       <section className="hero" id="home" style={{ padding: "0", display: "flex", flexDirection: "column", gap: "0", width: "100%", boxSizing: "border-box" }}>
         <div style={{ background: "linear-gradient(135deg,#0f172a 0%,#1e1b4b 45%,#4c1d95 100%)", padding: "32px 16px 28px", color: "#fff" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.25)", padding: "6px 12px", borderRadius: "999px", fontSize: "11px", fontWeight: 700, letterSpacing: "0.5px" }}>
             <span>⭐</span> TRUSTED BY 1,000+ CREATORS • INSTANT ACCESS
           </div>
-
           <h1 style={{ fontSize: "34px", lineHeight: "1.1", margin: "16px 0 10px", color: "#fff", fontWeight: 900 }}>
             Digital products<br />
             built to move<br />
             <span style={{ background: "linear-gradient(90deg,#facc15,#f97316)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>you forward.</span>
           </h1>
-
           <p style={{ fontSize: "14px", lineHeight: "1.6", color: "rgba(255,255,255,0.85)", margin: "0 0 18px" }}>
             Premium templates, AI prompt packs, ebooks, design & music. Buy once. Download instantly. Use forever.
           </p>
-
           <div style={{ display: "flex", gap: "10px", marginBottom: "18px" }}>
             <Link to="/shop" style={{ flex: 1, textAlign: "center", background: "#fff", color: "#111", padding: "14px 12px", borderRadius: "12px", fontWeight: 800, fontSize: "14px", textDecoration: "none" }}>
               Explore Products →
@@ -122,7 +118,6 @@ function Home({ isDark }: { isDark: boolean }) {
               Templates
             </Link>
           </div>
-
           <div style={{ display: "flex", gap: "8px" }}>
             <div style={{ flex: 1, background: "rgba(255,255,255,0.1)", borderRadius: "12px", padding: "10px", textAlign: "center" }}>
               <div style={{ fontSize: "18px", fontWeight: 900 }}>⚡ Instant</div>
@@ -138,7 +133,6 @@ function Home({ isDark }: { isDark: boolean }) {
             </div>
           </div>
         </div>
-
         <div style={{ padding: "16px", background: isDark ? "#0f172a" : "#fff" }}>
           <div style={{ background: isDark ? "#1e293b" : "#fef3c7", border: isDark ? "1px solid #334155" : "1px solid #fde68a", borderRadius: "16px", padding: "16px", display: "flex", gap: "12px", alignItems: "center" }}>
             <div style={{ fontSize: "32px" }}>🎁</div>
@@ -150,7 +144,6 @@ function Home({ isDark }: { isDark: boolean }) {
           </div>
         </div>
       </section>
-
       <section className="categories" id="categories" style={{ padding: "8px 16px 32px", width: "100%", boxSizing: "border-box" }}>
         <div className="section-heading" style={{ marginBottom: "18px" }}>
           <p className="eyebrow" style={{ margin: "0 0 6px" }}>EXPLORE</p>
@@ -159,7 +152,6 @@ function Home({ isDark }: { isDark: boolean }) {
             Find the digital resources you need without the clutter.
           </p>
         </div>
-
         <div className="category-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", width: "100%", boxSizing: "border-box" }}>
           {homeCategories.map((cat) => (
             <Link
@@ -180,7 +172,6 @@ function Home({ isDark }: { isDark: boolean }) {
             </Link>
           ))}
         </div>
-
         <div className="product-grid" style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "20px" }}>
           {featuredProducts.map((product) => (
             <ProductCard
@@ -366,7 +357,6 @@ function AppContent() {
               style={{ height: "42px", width: "auto", display: "block" }}
             />
           </Link>
-
           <div className="nav-actions" style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
             <Link
               className="search-btn"
@@ -379,9 +369,7 @@ function AppContent() {
               </span>
               <span className="search-label">Search</span>
             </Link>
-
             <CartButton />
-
             <button
               type="button"
               className="mobile-menu-btn"
@@ -405,9 +393,6 @@ function AppContent() {
             </Link>
             <Link to="/shop" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
               <span>🛍️</span> Shop
-            </Link>
-            <Link to="/shop" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
-              <span>🗂️</span> Categories
             </Link>
             {merchantStatus !== "approved" && merchantStatus !== "pending" && (
               <Link to="/merchant/apply" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
