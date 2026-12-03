@@ -16,6 +16,7 @@ export default function ProductDetails() {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [added, setAdded] = useState(false);
+  const [seller, setSeller] = useState("CHILVO Seller");
 
   const [isDark, setIsDark] = useState(() => {
     try { return localStorage.getItem("chilvo-theme") === "dark"; } catch { return false; }
@@ -56,13 +57,29 @@ export default function ProductDetails() {
     return () => { cancelled = true; clearTimeout(timeout); };
   }, [id]);
 
+  // SOLD BY - look up real store name from merchant's user doc
+  useEffect(() => {
+    if (!product) return;
+    const direct = (product as any).sellerName || (product as any).storeName || (product as any).shopName || (product as any).merchantName;
+    if (direct) { setSeller(direct); return; }
+    const mid = (product as any).merchantId || (product as any).sellerId;
+    if (!mid) { setSeller("CHILVO Seller"); return; }
+    // Don't show the raw UID while we look it up
+    setSeller("CHILVO Seller");
+    getDoc(doc(db, "users", mid)).then((s) => {
+      if (s.exists()) {
+        const d: any = s.data();
+        setSeller(d.storeName || d.shopName || d.businessName || d.displayName || d.name || d.store || "CHILVO Seller");
+      }
+    }).catch(() => setSeller("CHILVO Seller"));
+  }, [product]);
+
   if (loading) return <div style={{ padding: "40px 16px", textAlign: "center" }}>Loading product...</div>;
   if (!product) return <div style={{ padding: "40px 16px", textAlign: "center" }}>Product not found.<br/>ID: {id}<br/><br/><Link to="/shop">Back to Shop</Link></div>;
 
   const price = typeof product.price === "number" ? product.price : Number((product as any).price || 0);
   const rating = (product as any).rating ?? 5.0;
   const reviews = (product as any).reviewCount ?? 0;
-  const seller = (product as any).sellerName || (product as any).storeName || (product as any).merchantId || "CHILVO Seller";
   const category = ((product as any).category || "Templates").toString();
   const image = (product as any).image || (product as any).imageUrl || "";
   const desc = (product as any).description || (product as any).shortDescription || "A complete digital product from CHILVO. Instant download after payment.";
@@ -128,7 +145,7 @@ export default function ProductDetails() {
         </div>
         <div style={{ background: cardBg, border: "1px solid #e5e7eb", borderRadius: "18px", padding: "16px", marginTop: "14px" }}>
           <div style={{ fontSize: "11px", fontWeight: 800, letterSpacing: "1px", color: "#2563eb", marginBottom: "6px" }}>SOLD BY</div>
-          <div style={{ fontSize: "20px", fontWeight: 900 }}>{seller}</div>
+          <div style={{ fontSize: "20px", fontWeight: 900, wordBreak: "break-word", overflowWrap: "anywhere" }}>{seller}</div>
           <div style={{ fontSize: "13px", color: subText, margin: "4px 0 12px" }}>Digital products on CHILVO</div>
           <Link to={`/merchant/${(product as any).merchantId || (product as any).sellerId || ""}`} style={{ display: "inline-block", border: "1px solid #ddd", padding: "10px 16px", borderRadius: "999px", color: text, textDecoration: "none", fontWeight: 700 }}>Visit Store →</Link>
         </div>
