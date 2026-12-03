@@ -7,8 +7,9 @@ import type { Product } from "../types/product";
 
 const slug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export default function ProductDetail() {
-  const { id } = useParams<{ id: string }>();
+export default function ProductDetails() {
+  const { productId } = useParams<{ productId: string }>();
+  const id = productId;
   const navigate = useNavigate();
   const cart: any = useCart();
   const addItem = cart.addToCart || cart.addItem || cart.add || cart.addProduct;
@@ -28,12 +29,10 @@ export default function ProductDetail() {
   useEffect(() => {
     let cancelled = false;
     const timeout = setTimeout(() => { if (!cancelled) setLoading(false); }, 8000);
-
     async function load() {
       if (!id) return;
       setLoading(true);
       try {
-        // 1. Try direct ID first
         const snap = await getDoc(doc(db, "products", id));
         if (cancelled) return;
         if (snap.exists()) {
@@ -41,13 +40,12 @@ export default function ProductDetail() {
           setLoading(false);
           return;
         }
-        // 2. Fallback: load all and match by id, name, or slug
         const all = await getDocs(collection(db, "products"));
         if (cancelled) return;
         const found = all.docs.find((d) => {
           const data: any = d.data();
           const name = (data.name || data.title || "").toString();
-          return d.id === id || name === id || slug(name) === slug(decodeURIComponent(id)) || slug(name) === id;
+          return d.id === id || name === id || slug(name) === slug(decodeURIComponent(id));
         });
         if (found) setProduct({ id: found.id, ...(found.data() as any) } as Product);
         else setProduct(null);
@@ -59,14 +57,15 @@ export default function ProductDetail() {
   }, [id]);
 
   if (loading) return <div style={{ padding: "40px 16px", textAlign: "center" }}>Loading product...</div>;
-  if (!product) return <div style={{ padding: "40px 16px", textAlign: "center" }}>Product not found. <Link to="/shop">Back to Shop</Link></div>;
+  if (!product) return <div style={{ padding: "40px 16px", textAlign: "center" }}>Product not found.<br/>ID: {id}<br/><br/><Link to="/shop">Back to Shop</Link></div>;
 
-  const price = typeof product.price === "number" ? product.price : Number(product.price || 0);
+  const price = typeof product.price === "number" ? product.price : Number((product as any).price || 0);
   const rating = (product as any).rating ?? 5.0;
   const reviews = (product as any).reviewCount ?? 0;
-  const seller = (product as any).sellerName || (product as any).storeName || "CHILVO Seller";
+  const seller = (product as any).sellerName || (product as any).storeName || (product as any).merchantId || "CHILVO Seller";
   const category = ((product as any).category || "Templates").toString();
-  const image = (product as any).imageUrl || (product as any).image || "";
+  const image = (product as any).image || (product as any).imageUrl || "";
+  const desc = (product as any).description || (product as any).shortDescription || "A complete digital product from CHILVO. Instant download after payment.";
 
   const bg = isDark ? "#0f172a" : "#f8fafc";
   const cardBg = isDark ? "#1e293b" : "#ffffff";
@@ -75,7 +74,7 @@ export default function ProductDetail() {
 
   const handleAdd = () => {
     if (addItem) {
-      addItem({ id: product.id, name: product.name, price, imageUrl: image, quantity: 1 } as any);
+      addItem({ id: product.id, name: product.name, price, imageUrl: image, image, quantity: 1 } as any);
     }
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
@@ -88,7 +87,6 @@ export default function ProductDetail() {
         <button onClick={() => navigate(-1)} style={{ background: cardBg, border: "1px solid #e5e7eb", borderRadius: "999px", padding: "8px 14px", cursor: "pointer", color: text, fontWeight: 700 }}>← Back</button>
         <span style={{ background: "linear-gradient(135deg,#7c3aed,#4f46e5)", color: "#fff", padding: "6px 12px", borderRadius: "999px", fontSize: "11px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.5px" }}>{category}</span>
       </div>
-
       <div style={{ padding: "0 16px" }}>
         <div style={{ background: "linear-gradient(135deg,#0f172a,#1e1b4b,#4c1d95)", borderRadius: "20px", padding: "16px", position: "relative", overflow: "hidden" }}>
           <span style={{ position: "absolute", top: "12px", left: "12px", background: "#000", color: "#fff", padding: "6px 10px", borderRadius: "999px", fontSize: "11px", fontWeight: 800, zIndex: 2 }}>⚡ INSTANT DOWNLOAD</span>
@@ -100,7 +98,6 @@ export default function ProductDetail() {
           )}
         </div>
       </div>
-
       <div style={{ padding: "16px" }}>
         <h1 style={{ fontSize: "28px", lineHeight: "1.15", margin: "0 0 8px", fontWeight: 900 }}>{product.name}</h1>
         <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "14px", color: subText, marginBottom: "14px" }}>
@@ -110,8 +107,7 @@ export default function ProductDetail() {
           <span>•</span>
           <span>⚡ Instant access</span>
         </div>
-        <p style={{ fontSize: "15px", lineHeight: "1.6", color: subText, margin: "0 0 16px" }}>{product.description || "A complete digital product from CHILVO. Instant download after payment."}</p>
-
+        <p style={{ fontSize: "15px", lineHeight: "1.6", color: subText, margin: "0 0 16px" }}>{desc}</p>
         <div style={{ background: cardBg, border: "1px solid #e5e7eb", borderRadius: "18px", padding: "16px", boxShadow: "0 8px 20px rgba(0,0,0,0.06)" }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: "10px" }}>
             <span style={{ fontSize: "32px", fontWeight: 900 }}>${price.toFixed(2)}</span>
@@ -130,17 +126,15 @@ export default function ProductDetail() {
             <div style={{ flex: 1, background: isDark ? "#0f172a" : "#f8fafc", borderRadius: "10px", padding: "10px", textAlign: "center", fontSize: "12px" }}><b>∞ Lifetime</b><br />Access</div>
           </div>
         </div>
-
         <div style={{ background: cardBg, border: "1px solid #e5e7eb", borderRadius: "18px", padding: "16px", marginTop: "14px" }}>
           <div style={{ fontSize: "11px", fontWeight: 800, letterSpacing: "1px", color: "#2563eb", marginBottom: "6px" }}>SOLD BY</div>
           <div style={{ fontSize: "20px", fontWeight: 900 }}>{seller}</div>
           <div style={{ fontSize: "13px", color: subText, margin: "4px 0 12px" }}>Digital products on CHILVO</div>
-          <Link to={`/store/${(product as any).sellerId || ""}`} style={{ display: "inline-block", border: "1px solid #ddd", padding: "10px 16px", borderRadius: "999px", color: text, textDecoration: "none", fontWeight: 700 }}>Visit Store →</Link>
+          <Link to={`/merchant/${(product as any).merchantId || (product as any).sellerId || ""}`} style={{ display: "inline-block", border: "1px solid #ddd", padding: "10px 16px", borderRadius: "999px", color: text, textDecoration: "none", fontWeight: 700 }}>Visit Store →</Link>
         </div>
-
         <div style={{ marginTop: "20px" }}>
           <h2 style={{ fontSize: "22px", margin: "0 0 8px" }}>About this product</h2>
-          <p style={{ fontSize: "15px", lineHeight: "1.7", color: subText }}>{product.description || "A complete digital product. Download instantly after payment."}</p>
+          <p style={{ fontSize: "15px", lineHeight: "1.7", color: subText }}>{desc}</p>
         </div>
       </div>
     </main>
