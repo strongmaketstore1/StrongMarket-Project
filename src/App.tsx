@@ -1,542 +1,395 @@
-import {
-  BrowserRouter,
-  Link,
-  Route,
-  Routes,
-  useNavigate,
-} from "react-router-dom";
-import { useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
-
+import { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route, Link, useNavigate, useParams } from "react-router-dom";
 import "./App.css";
+import logo from "./assets/chilvo-logo.png";
 
-import { auth, db } from "./firebase";
-import { logoutUser, deleteAccount } from "./auth";
-import {
-  collection,
-  doc,
-  onSnapshot,
-} from "firebase/firestore";
-import type { Product } from "./types/product";
-import ProductCard from "./components/ProductCard";
+// --- TYPES ---
+type Product = {
+  id: number;
+  name: string;
+  category: string;
+  price: number;
+  oldPrice?: number;
+  description: string;
+  rating: number;
+  reviews: number;
+  image: string;
+  seller: string;
+  sellerEmail?: string;
+  featured?: boolean;
+  isNew?: boolean;
+};
 
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import MerchantApply from "./pages/MerchantApply";
-import AdminMerchantApplications from "./pages/AdminMerchantApplications";
-import AdminOrders from "./pages/AdminOrders";
-import AdminWithdrawals from "./pages/AdminWithdrawals";
-import Shop from "./pages/Shop";
-import ProductDetails from "./pages/ProductDetails";
-import Cart from "./pages/Cart";
-import Checkout from "./pages/Checkout";
-import OrderSuccess from "./pages/OrderSuccess";
-import Account from "./pages/Account";
-import About from "./pages/About";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import MerchantStore from "./pages/MerchantStore";
+type User = {
+  name: string;
+  email: string;
+  password: string;
+  role: "buyer" | "seller" | "admin";
+  storeName?: string;
+  isApproved?: boolean;
+  bio?: string;
+  avatar?: string;
+};
 
-import MerchantDashboard from "./pages/MerchantDashboard";
-import MerchantAddProduct from "./pages/MerchantAddProduct";
-import MerchantProducts from "./pages/MerchantProduct";
-import MerchantEditProduct from "./pages/MerchantEditProduct";
-import MerchantOrders from "./pages/MerchantOrders";
-import MerchantSales from "./pages/MerchantSales";
-import MerchantEarnings from "./pages/MerchantEarnings";
+// --- DATA ---
+const initialProducts: Product[] = [
+  { id: 1, name: "Notion Productivity Masterclass", category: "Courses", price: 15000, oldPrice: 25000, description: "Master Notion from zero to pro. Build dashboards, track goals, and organize your entire life and business in one place.", rating: 4.9, reviews: 214, image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=800&q=80", seller: "Chilvo Academy", sellerEmail: "academy@chilvo.com", featured: true, isNew: true },
+  { id: 2, name: "AI Prompt Engineering Pack (500+ Prompts)", category: "Templates", price: 8000, oldPrice: 15000, description: "500+ tested prompts for business, content, coding, and marketing. Copy, paste, and get better results from ChatGPT instantly.", rating: 4.8, reviews: 189, image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80", seller: "PromptLab", sellerEmail: "hello@promptlab.com", featured: true },
+  { id: 3, name: "Instagram Growth Ebook 2026", category: "Ebooks", price: 5000, oldPrice: 12000, description: "The complete guide to growing on Instagram in 2026. Reels strategy, hooks, and content calendar included.", rating: 4.7, reviews: 156, image: "https://images.unsplash,com/photo-1611162617213-7d7a39e9b1d7?w=800&q=80", seller: "GrowthHub", sellerEmail: "hi@growthhub.com", featured: true },
+  { id: 4, name: "Lo-Fi Beats Pack (20 Royalty-Free Beats)", category: "Music", price: 12000, description: "20 high-quality lo-fi beats for your YouTube videos, podcasts, and content. 100% royalty-free, commercial use allowed.", rating: 4.9, reviews: 98, image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&q=80", seller: "BeatMaker NG", sellerEmail: "beats@beatmaker.com", featured: true },
+  { id: 5, name: "Canva Template Bundle (200+ Designs)", category: "Templates", price: 10000, oldPrice: 18000, description: "200+ professional Canva templates for social media, presentations, and business. Just edit and post.", rating: 4.8, reviews: 342, image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&q=80", seller: "DesignStudio", sellerEmail: "hello@designstudio.com", featured: false },
+  { id: 6, name: "Freelancing Starter Course", category: "Courses", price: 20000, oldPrice: 35000, description: "Learn how to get your first 10 clients on Upwork and Fiverr. Includes proposal templates and pricing guide.", rating: 4.9, reviews: 267, image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80", seller: "Chilvo Academy", sellerEmail: "academy@chilvo.com", featured: false },
+  { id: 7, name: "Crypto Trading Basics Ebook", category: "Ebooks", price: 7000, oldPrice: 14000, description: "Learn crypto trading safely. Understand charts, risk management, and how to avoid scams.", rating: 4.6, reviews: 178, image: "https://images.unsplash.com/photo-1518546305927-5a555bb7020d?w=800&q=80", seller: "CryptoEdu", sellerEmail: "hello@cryptoedu.com", featured: false },
+  { id: 8, name: "Afrobeats Drum Kit (500+ Sounds)", category: "Music", price: 9000, description: "500+ premium Afrobeats drum sounds, loops, and one-shots. Used by top producers in Lagos and Accra.", rating: 4.8, reviews: 145, image: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800&q=80", seller: "BeatMaker NG", sellerEmail: "beats@beatmaker.com", featured: false, isNew: true },
+];
 
-import {
-  CartProvider,
-  useCart,
-} from "./context/CartContext";
+const categories = ["All", "Courses", "Ebooks", "Templates", "Music", "Software"];
 
-const ADMIN_UID = "QUBuXshWukX4FpUyPnMpjF3GGji2";
-const ADMIN_EMAIL = "chilvodigital@gmail.com";
-
-function Home({ isDark }: { isDark: boolean }) {
-  const [featuredProducts, setFeaturedProducts] =
-    useState<Product[]>([]);
-
-  useEffect(() => {
-    const unsubscribe = onSnapshot(
-      collection(db, "products"),
-      (snapshot) => {
-        const firestoreProducts =
-          snapshot.docs.map((productDoc) => ({
-            id: productDoc.id,
-            ...productDoc.data(),
-          })) as Product[];
-
-        setFeaturedProducts(
-          firestoreProducts.filter(
-            (product) => product.featured,
-          ),
-        );
-      },
-      (error) => {
-        console.error(
-          "Unable to load featured products:",
-          error
-        );
-      },
-    );
-
-    return () => unsubscribe();
-  }, []);
-
-  const textColor = isDark ? "#ffffff" : "#111111";
-  const subText = isDark ? "#e2e8f0" : "#555555";
-
-  const homeCategories = [
-    { label: "Templates", to: "/shop?category=templates", desc: "Ready-to-use templates for work, content, and projects.", icon: "▦", gradient: "linear-gradient(135deg,#0066FF,#0047B3)", badge: "BESTSELLER" },
-    { label: "AI Prompt Packs", to: "/shop?category=prompt-packs", desc: "Ready-to-use prompts for smarter, faster workflows.", icon: "✧", gradient: "linear-gradient(135deg,#f97316,#ea580c)", badge: "NEW" },
-    { label: "Ebooks", to: "/shop?category=ebooks", desc: "Guides, ebooks and practical knowledge for growth.", icon: "◩", gradient: "linear-gradient(135deg,#059669,#065f46)", badge: "POPULAR" },
-    { label: "Design", to: "/shop?category=design", desc: "Logo packs, flyers, UI kits and design assets.", icon: "⬢", gradient: "linear-gradient(135deg,#0066FF,#00A3FF)", badge: "TRENDING" },
-    { label: "Music", to: "/shop?category=music", desc: "Beats, songs and sound packs.", icon: "♫", gradient: "linear-gradient(135deg,#0ea5e9,#0369a1)", badge: "FRESH" },
-    { label: "All Products", to: "/shop", desc: "Browse everything in CHILVO in one place.", icon: "✦", gradient: "linear-gradient(135deg,#111111,#434343)", badge: "VIEW ALL" },
-  ];
-
-  return (
-    <main style={{ width: "100%", boxSizing: "border-box", overflowX: "hidden", background: isDark ? "#0f172a" : "#ffffff", color: textColor }}>
-      <section className="hero" id="home" style={{ padding: "0", display: "flex", flexDirection: "column", gap: "0", width: "100%", boxSizing: "border-box" }}>
-        <div style={{ background: "linear-gradient(135deg,#0066FF 0%,#0047B3 45%,#002D7A 100%)", padding: "32px 16px 28px", color: "#fff" }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.25)", padding: "6px 12px", borderRadius: "999px", fontSize: "11px", fontWeight: 700, letterSpacing: "0.5px" }}>
-            <span>⭐</span> TRUSTED BY 1,000+ CREATORS • INSTANT ACCESS
-          </div>
-          <h1 style={{ fontSize: "34px", lineHeight: "1.1", margin: "16px 0 10px", color: "#fff", fontWeight: 900 }}>
-            Digital products<br />
-            built to move<br />
-            <span style={{ background: "linear-gradient(90deg,#facc15,#f97316)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>you forward.</span>
-          </h1>
-          <p style={{ fontSize: "14px", lineHeight: "1.6", color: "rgba(255,255,255,0.85)", margin: "0 0 18px" }}>
-            Premium templates, AI prompt packs, ebooks, design & music. Buy once. Download instantly. Use forever.
-          </p>
-          <div style={{ display: "flex", gap: "10px", marginBottom: "18px" }}>
-            <Link to="/shop" style={{ flex: 1, textAlign: "center", background: "#fff", color: "#111", padding: "14px 12px", borderRadius: "12px", fontWeight: 800, fontSize: "14px", textDecoration: "none" }}>
-              Explore Products →
-            </Link>
-            <Link to="/shop?category=templates" style={{ flex: 1, textAlign: "center", background: "rgba(255,255,255,0.15)", color: "#fff", border: "1px solid rgba(255,255,255,0.3)", padding: "14px 12px", borderRadius: "12px", fontWeight: 700, fontSize: "14px", textDecoration: "none" }}>
-              Templates
-            </Link>
-          </div>
-          <div style={{ display: "flex", gap: "8px" }}>
-            <div style={{ flex: 1, background: "rgba(255,255,255,0.1)", borderRadius: "12px", padding: "10px", textAlign: "center" }}>
-              <div style={{ fontSize: "18px", fontWeight: 900 }}>⚡ Instant</div>
-              <div style={{ fontSize: "11px", opacity: 0.8 }}>Delivery</div>
-            </div>
-            <div style={{ flex: 1, background: "rgba(255,255,255,0.1)", borderRadius: "12px", padding: "10px", textAlign: "center" }}>
-              <div style={{ fontSize: "18px", fontWeight: 900 }}>✓ Secure</div>
-              <div style={{ fontSize: "11px", opacity: 0.8 }}>Checkout</div>
-            </div>
-            <div style={{ flex: 1, background: "rgba(255,255,255,0.1)", borderRadius: "12px", padding: "10px", textAlign: "center" }}>
-              <div style={{ fontSize: "18px", fontWeight: 900 }}>∞ Lifetime</div>
-              <div style={{ fontSize: "11px", opacity: 0.8 }}>Access</div>
-            </div>
-          </div>
-        </div>
-        <div style={{ padding: "16px", background: isDark ? "#0f172a" : "#fff" }}>
-          <div style={{ background: isDark ? "#1e293b" : "#fef3c7", border: isDark ? "1px solid #334155" : "1px solid #fde68a", borderRadius: "16px", padding: "16px", display: "flex", gap: "12px", alignItems: "center" }}>
-            <div style={{ fontSize: "32px" }}>🎁</div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 900, fontSize: "15px", color: textColor }}>Premium Digital Collection</div>
-              <div style={{ fontSize: "12px", color: subText, marginTop: "2px" }}>Curated resources. Instant delivery. No waiting.</div>
-            </div>
-            <Link to="/shop" style={{ background: "#111", color: "#fff", padding: "10px 14px", borderRadius: "999px", fontSize: "12px", fontWeight: 800, textDecoration: "none", whiteSpace: "nowrap" }}>View →</Link>
-          </div>
-        </div>
-      </section>
-      <section className="categories" id="categories" style={{ padding: "8px 16px 32px", width: "100%", boxSizing: "border-box" }}>
-        <div className="section-heading" style={{ marginBottom: "18px" }}>
-          <p className="eyebrow" style={{ margin: "0 0 6px" }}>EXPLORE</p>
-          <h2 style={{ fontSize: "24px", margin: "0 0 6px", lineHeight: "1.2", color: textColor }}>Shop by category</h2>
-          <p style={{ fontSize: "13px", color: subText, margin: 0, lineHeight: "1.5" }}>
-            Find the digital resources you need without the clutter.
-          </p>
-        </div>
-        <div className="category-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", width: "100%", boxSizing: "border-box" }}>
-          {homeCategories.map((cat) => (
-            <Link
-              key={cat.label}
-              className="category-card"
-              to={cat.to}
-              style={{ padding: "16px 14px", borderRadius: "18px", display: "block", boxSizing: "border-box", background: cat.gradient, color: "#ffffff", textDecoration: "none", boxShadow: "0 8px 18px rgba(0,0,0,0.14)" }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                <span style={{ fontSize: "28px" }}>{cat.icon}</span>
-                <span style={{ fontSize: "9px", fontWeight: 800, letterSpacing: "0.5px", background: "rgba(255,255,255,0.25)", padding: "4px 7px", borderRadius: "999px" }}>{cat.badge}</span>
-              </div>
-              <h3 style={{ fontSize: "16px", margin: "12px 0 6px", lineHeight: "1.3", color: "#ffffff" }}>{cat.label}</h3>
-              <p style={{ fontSize: "12px", lineHeight: "1.5", margin: "0 0 12px", color: "rgba(255,255,255,0.9)" }}>
-                {cat.desc}
-              </p>
-              <span style={{ fontSize: "12px", fontWeight: 800, background: "#ffffff", color: "#111111", padding: "7px 10px", borderRadius: "999px", display: "inline-block" }}>Shop Now →</span>
-            </Link>
-          ))}
-        </div>
-        <div className="product-grid" style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "20px" }}>
-          {featuredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-            />
-          ))}
-        </div>
-      </section>
-    </main>
-  );
+function getStored<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch { return fallback; }
 }
-
-function CartButton() {
-  const { itemCount } = useCart();
-  return (
-    <Link className="cart-btn" to="/cart" aria-label="Cart" style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", color: "#111111", width: "42px", height: "42px", borderRadius: "10px", textDecoration: "none" }}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="9" cy="21" r="1" fill="#111111" stroke="none" />
-        <circle cx="20" cy="21" r="1" fill="#111111" stroke="none" />
-        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-      </svg>
-      <span style={{ position: "absolute", top: "-6px", right: "-6px", background: "#ef4444", color: "#ffffff", minWidth: "20px", height: "20px", borderRadius: "999px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", fontWeight: 700, padding: "0 5px", border: "2px solid #ffffff" }}>
-        {itemCount}
-      </span>
-    </Link>
-  );
-}
-
-function AppContent() {
-  const navigate = useNavigate();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [user, setUser] = useState(auth.currentUser);
-  const [merchantStatus, setMerchantStatus] =
-    useState<string>("none");
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  const [isDark, setIsDark] = useState(() => {
-    try {
-      return localStorage.getItem("chilvo-theme") === "dark";
-    } catch {
-      return false;
-    }
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("chilvo-theme", isDark ? "dark" : "light");
-    } catch {}
-    document.body.style.background = isDark ? "#0f172a" : "#ffffff";
-    document.body.style.color = isDark ? "#ffffff" : "#111111";
-    document.body.classList.toggle("dark-mode", isDark);
-  }, [isDark]);
-
-  useEffect(() => {
-    document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [mobileMenuOpen]);
-
-  useEffect(() => {
-    let unsubUser: (() => void) | undefined;
-    const unsubscribeAuth = onAuthStateChanged(
-      auth,
-      (currentUser) => {
-        if (unsubUser) {
-          unsubUser();
-          unsubUser = undefined;
-        }
-        setUser(currentUser);
-        setIsAdmin(
-          currentUser?.uid === ADMIN_UID ||
-          currentUser?.email === ADMIN_EMAIL,
-        );
-        if (!currentUser) {
-          setMerchantStatus("none");
-          setIsAdmin(false);
-          return;
-        }
-        unsubUser = onSnapshot(
-          doc(db, "users", currentUser.uid),
-          (userSnapshot) => {
-            if (userSnapshot.exists()) {
-              const data = userSnapshot.data();
-              if (
-                data.merchantStatus === "approved" ||
-                data.role === "merchant" ||
-                data.isMerchant === true
-              ) {
-                setMerchantStatus("approved");
-              } else if (
-                data.merchantStatus === "pending" ||
-                data.role === "pending"
-              ) {
-                setMerchantStatus("pending");
-              } else {
-                setMerchantStatus("none");
-              }
-            } else {
-              setMerchantStatus("none");
-            }
-          },
-          (error) => {
-            console.error(
-              "Unable to load merchant status:",
-              error
-            );
-            setMerchantStatus("none");
-          }
-        );
-      }
-    );
-    return () => {
-      unsubscribeAuth();
-      if (unsubUser) unsubUser();
-    };
-  }, []);
-
-  async function handleLogout() {
-    try {
-      await logoutUser();
-      setMobileMenuOpen(false);
-      navigate("/");
-    } catch (error) {
-      console.error(error);
-      alert("Unable to log out.");
-    }
-  }
-
-  async function handleDeleteAccount() {
-    const confirmed = window.confirm(
-      "Are you sure you want to permanently delete your account? This cannot be undone.",
-    );
-    if (!confirmed) {
-      return;
-    }
-    try {
-      await deleteAccount();
-      setMobileMenuOpen(false);
-      alert("Your account has been deleted.");
-      navigate("/");
-    } catch (error) {
-      console.error(error);
-      alert(
-        "Unable to delete your account. You may need to sign in again before deleting your account.",
-      );
-    }
-  }
-
-  const bg = isDark ? "#0f172a" : "#ffffff";
-  const text = isDark ? "#ffffff" : "#111111";
-  const border = isDark ? "#1e293b" : "#eeeeee";
-  const menuBg = isDark ? "#0f172a" : "#ffffff";
-
-  const navLinkStyle: React.CSSProperties = {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    padding: "22px 12px",
-    fontSize: "28px",
-    lineHeight: "1.4",
-    color: text,
-    fontWeight: 800,
-    textDecoration: "none",
-    borderBottom: isDark ? "1px solid #1e293b" : "1px solid #f0f0f0",
-    width: "100%",
-    minHeight: "76px",
-    boxSizing: "border-box",
-    background: "transparent",
-  };
-
-  return (
-      <div className="app" style={{ width: "100%", overflowX: "hidden", paddingTop: "82px", background: bg, color: text, minHeight: "100vh" }}>
-        <header className="navbar" style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 10000, background: bg, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", padding: "10px 12px", width: "100%", boxSizing: "border-box", borderBottom: `1px solid ${border}` }}>
-          <Link
-            className="logo"
-            to="/"
-            onClick={() => setMobileMenuOpen(false)}
-            style={{ flexShrink: 0, display: "flex", alignItems: "center" }}
-          >
-            <img
-              src="/StrongMarket-Project/chilvo-logo-1.png"
-              alt="CHILVO"
-              style={{ height: "42px", width: "auto", display: "block" }}
-            />
-          </Link>
-          <div className="nav-actions" style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
-            <Link
-              className="search-btn"
-              to="/shop"
-              aria-label="Search products"
-              style={{ color: text }}
-            >
-              <span className="search-icon" aria-hidden="true">
-                ⌕
-              </span>
-              <span className="search-label">Search</span>
-            </Link>
-            <CartButton />
-            <button
-              type="button"
-              className="mobile-menu-btn"
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              style={{ fontSize: "20px", padding: "6px 10px", background: "none", border: "none", cursor: "pointer", color: text }}
-            >
-              {mobileMenuOpen ? "✕" : "☰"}
-            </button>
-          </div>
-        </header>
-
-        {mobileMenuOpen && (
-          <nav
-            id="chilvo-mobile-navigation"
-            style={{ display: "flex", flexDirection: "column", background: menuBg, padding: "96px 16px 80px", width: "100%", boxSizing: "border-box", position: "fixed", top: 0, left: 0, right: 0, bottom: 0, height: "100vh", minHeight: "100vh", overflowY: "auto", zIndex: 9999 }}
-          >
-            <Link to="/" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
-              <span>🏠</span> Home
-            </Link>
-            <Link to="/shop" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
-              <span>🛍️</span> Shop
-            </Link>
-            {merchantStatus !== "approved" && merchantStatus !== "pending" && (
-              <Link to="/merchant/apply" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
-                <span>🏪</span> Become a Merchant
-              </Link>
-            )}
-            {merchantStatus === "pending" && (
-              <div style={{ ...navLinkStyle, color: "#60a5fa", cursor: "default" }}>
-                <span>⏳</span> Merchant Application Pending...
-              </div>
-            )}
-            {user ? (
-              <>
-                <Link to="/account" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
-                  <span>👤</span> My Account
-                </Link>
-                {merchantStatus === "approved" && (
-                  <Link
-                    to="/merchant/dashboard"
-                    onClick={() => setMobileMenuOpen(false)}
-                    style={navLinkStyle}
-                  >
-                    <span>📊</span> Merchant Dashboard
-                  </Link>
-                )}
-                {isAdmin && (
-                  <>
-                    <Link
-                      to="/admin/merchant-applications"
-                      onClick={() => setMobileMenuOpen(false)}
-                      style={navLinkStyle}
-                    >
-                      <span>🛡️</span> Admin - Applications
-                    </Link>
-                    <Link
-                      to="/admin/orders"
-                      onClick={() => setMobileMenuOpen(false)}
-                      style={navLinkStyle}
-                    >
-                      <span>💰</span> Admin - Orders
-                    </Link>
-                    <Link
-                      to="/admin/withdrawals"
-                      onClick={() => setMobileMenuOpen(false)}
-                      style={navLinkStyle}
-                    >
-                      <span>🏦</span> Admin - Withdrawals
-                    </Link>
-                  </>
-                )}
-                <button type="button" onClick={() => {
-                  setMobileMenuOpen(false);
-                  void handleLogout();
-                }} style={{ ...navLinkStyle, background: "none", border: "none", borderBottom: "1px solid #f0f0f0", textAlign: "left", cursor: "pointer" }}>
-                  <span>🚪</span> Logout
-                </button>
-                <button type="button" onClick={() => {
-                  setMobileMenuOpen(false);
-                  void handleDeleteAccount();
-                }} style={{ ...navLinkStyle, background: "none", border: "none", borderBottom: "none", textAlign: "left", cursor: "pointer", color: "#f87171" }}>
-                  <span>🗑️</span> Delete Account
-                </button>
-              </>
-            ) : (
-              <>
-                <Link to="/login" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
-                  <span>🔑</span> Login
-                </Link>
-                <Link to="/register" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
-                  <span>✍️</span> Register
-                </Link>
-              </>
-            )}
-            <Link to="/about" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
-              <span>ℹ️</span> About
-            </Link>
-            <Link to="/privacy-policy" onClick={() => setMobileMenuOpen(false)} style={{ ...navLinkStyle, borderBottom: "none" }}>
-              <span>🔒</span> Privacy Policy
-            </Link>
-            <button
-              type="button"
-              onClick={() => setIsDark(!isDark)}
-              style={{ ...navLinkStyle, background: isDark ? "#1e293b" : "#f1f5f9", border: "none", borderBottom: "none", textAlign: "left", cursor: "pointer", borderRadius: "12px", marginTop: "16px" }}
-            >
-              {isDark ? "☀️  Light Mode" : "🌙  Dark Mode"}
-            </button>
-          </nav>
-        )}
-
-        <Routes>
-          <Route path="/" element={<Home isDark={isDark} />} />
-          <Route path="/shop" element={<Shop />} />
-          <Route path="/product/:productId" element={<ProductDetails />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/order-success" element={<OrderSuccess />} />
-          <Route path="/account" element={<Account />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-          <Route path="/merchant/:merchantId" element={<MerchantStore />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/merchant/apply" element={<MerchantApply />} />
-          <Route path="/merchant/dashboard" element={<MerchantDashboard />} />
-          <Route path="/merchant/products/new" element={<MerchantAddProduct />} />
-          <Route path="/merchant/products" element={<MerchantProducts />} />
-          <Route path="/merchant/products/:productId/edit" element={<MerchantEditProduct />} />
-          <Route path="/merchant/orders" element={<MerchantOrders />} />
-          <Route path="/merchant/sales" element={<MerchantSales />} />
-          <Route path="/merchant/earnings" element={<MerchantEarnings />} />
-          <Route path="/admin/merchant-applications" element={<AdminMerchantApplications />} />
-          <Route path="/admin/orders" element={<AdminOrders />} />
-          <Route path="/admin/withdrawals" element={<AdminWithdrawals />} />
-        </Routes>
-
-        <footer style={{ padding: "24px 16px", boxSizing: "border-box", background: bg, color: text }}>
-          <div>
-            <Link className="logo" to="/">
-              <img
-                src="/StrongMarket-Project/chilvo-logo-1.png"
-                alt="CHILVO"
-                style={{ height: "38px", width: "auto" }}
-              />
-            </Link>
-            <p style={{ color: isDark ? "#e2e8f0" : "#555555" }}>
-              Premium digital products. Simple.
-              Accessible. Instant.
-            </p>
-          </div>
-          <p style={{ color: isDark ? "#94a3b8" : "#666666" }}>
-            © 2026 CHILVO. All rights reserved.
-          </p>
-        </footer>
-      </div>
-  );
+function setStored(key: string, value: unknown) {
+  localStorage.setItem(key, JSON.stringify(value));
 }
 
 function App() {
+  const [products] = useState<Product[]>(() => getStored("chilvo-products", initialProducts));
+  const [cart, setCart] = useState<number[]>(() => getStored("chilvo-cart", []));
+  const [user, setUser] = useState<User | null>(() => getStored("chilvo-user", null));
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => getStored("chilvo-dark", false));
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => { setStored("chilvo-cart", cart); }, [cart]);
+  useEffect(() => { setStored("chilvo-user", user); }, [user]);
+  useEffect(() => {
+    setStored("chilvo-dark", darkMode);
+    document.body.classList.toggle("dark-mode", darkMode);
+  }, [darkMode]);
+
+  const addToCart = (id: number) => setCart((c) => [...c, id]);
+  const cartCount = cart.length;
+
+  // --- STYLES ---
+  const pageStyle: React.CSSProperties = { minHeight: "100vh", background: darkMode ? "#0f172a" : "#f8fafc", color: darkMode ? "#fff" : "#111827" };
+  const cardStyle: React.CSSProperties = { background: darkMode ? "#1e293b" : "#fff", border: darkMode ? "1px solid #334155" : "1px solid #e5e7eb", borderRadius: "16px", padding: "20px" };
+  const inputStyle: React.CSSProperties = { width: "100%", padding: "13px 14px", borderRadius: "10px", border: darkMode ? "1px solid #334155" : "1px solid #d1d5db", background: darkMode ? "#0f172a" : "#fff", color: darkMode ? "#fff" : "#111827", fontSize: "15px", outline: "none", boxSizing: "border-box" };
+  const labelStyle: React.CSSProperties = { display: "block", fontSize: "13px", fontWeight: 700, marginBottom: "6px", color: darkMode ? "#e2e8f0" : "#374151" };
+
+  // Play Store menu - small + clean
+  const navLinkStyle: React.CSSProperties = {
+    display: "flex",
+    alignItems: "center",
+    gap: "16px",
+    padding: "14px 16px",
+    minHeight: "52px",
+    fontSize: "16px",
+    fontWeight: 500,
+    color: darkMode ? "#ffffff" : "#111827",
+    background: darkMode ? "#1e293b" : "#ffffff",
+    borderBottom: darkMode ? "1px solid #334155" : "1px solid #eef2f7",
+    textDecoration: "none",
+    width: "100%",
+    boxSizing: "border-box",
+  };
+
   return (
-    <BrowserRouter basename="/StrongMarket-Project">
-      <CartProvider>
-        <AppContent />
-      </CartProvider>
+    <BrowserRouter>
+      <div className="app" style={{ background: darkMode ? "#0f172a" : "#f8fafc", color: darkMode ? "#fff" : "#111827" }}>
+        {/* HEADER */}
+        <header className="navbar" style={{ background: darkMode ? "#0f172a" : "#fff", borderBottom: darkMode ? "1px solid #334155" : "1px solid #e5e7eb", position: "relative" }}>
+          <Link to="/" className="logo" onClick={() => setMobileNavOpen(false)}>
+            <img src={logo} alt="CHILVO" />
+          </Link>
+
+          <div className="nav-actions">
+            <button className="search-btn" onClick={() => setSearchOpen(!searchOpen)} style={{ background: "transparent", border: "none", fontSize: "20px" }}>🔍</button>
+            <Link to="/cart" className="cart-btn" style={{ background: "transparent", border: "none", color: darkMode ? "#fff" : "#111", fontSize: "20px", textDecoration: "none" }}>
+              🛒 {cartCount > 0 && <span style={{ background: "#2563eb", color: "#fff", fontSize: "11px", padding: "2px 6px", borderRadius: "999px" }}>{cartCount}</span>}
+            </Link>
+            <button onClick={() => setDarkMode(!darkMode)} style={{ background: "transparent", border: "none", fontSize: "20px" }}>{darkMode ? "☀️" : "🌙"}</button>
+            <button className="mobile-menu-btn" onClick={() => setMobileNavOpen(!mobileNavOpen)}>☰</button>
+          </div>
+
+          {/* MOBILE MENU - HOME FIXED AT TOP */}
+          <nav id="chilvo-mobile-navigation" className={mobileNavOpen ? "mobile-nav-open" : ""} style={{
+            display: mobileNavOpen ? "flex" : "none",
+            flexDirection: "column",
+            position: "absolute",
+            top: "100%",
+            left: 0,
+            right: 0,
+            width: "100%",
+            background: darkMode ? "#0f172a" : "#f8fafc",
+            padding: "12px 12px 24px",
+            gap: 0,
+            zIndex: 1000,
+            maxHeight: "75vh",
+            overflowY: "auto",
+            boxShadow: "0 12px 20px rgba(0,0,0,0.1)",
+            boxSizing: "border-box"
+          }}>
+            {/* HOME - FIRST ITEM, ALWAYS VISIBLE */}
+            <Link to="/" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>🏠</span><span>Home</span>
+            </Link>
+            <Link to="/shop" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>🛍️</span><span>Shop</span>
+            </Link>
+            <Link to="/categories" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>📂</span><span>Categories</span>
+            </Link>
+            <Link to="/account" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>👤</span><span>My Account</span>
+            </Link>
+            <Link to="/merchant" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>🏪</span><span>Merchant Dashboard</span>
+            </Link>
+            <Link to="/become-seller" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>💼</span><span>Become a Seller</span>
+            </Link>
+            {user ? (
+              <button onClick={() => { setUser(null); setMobileNavOpen(false); }} style={{ ...navLinkStyle, border: "none", textAlign: "left", cursor: "pointer", borderBottom: "none" }}>
+                <span>🚪</span><span>Sign Out ({user.name})</span>
+              </button>
+            ) : (
+              <>
+                <Link to="/login" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+                  <span>🔑</span><span>Login</span>
+                </Link>
+                <Link to="/signup" style={{ ...navLinkStyle, borderBottom: "none" }} onClick={() => setMobileNavOpen(false)}>
+                  <span>✨</span><span>Sign Up</span>
+                </Link>
+              </>
+            )}
+          </nav>
+        </header>
+
+        {searchOpen && (
+          <div style={{ padding: "12px 5%", background: darkMode ? "#1e293b" : "#fff", borderBottom: "1px solid #e5e7eb" }}>
+            <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search products..." style={inputStyle} />
+          </div>
+        )}
+
+        <Routes>
+          <Route path="/" element={<HomePage products={products} addToCart={addToCart} darkMode={darkMode} />} />
+          <Route path="/shop" element={<ShopPage products={products} addToCart={addToCart} searchQuery={searchQuery} darkMode={darkMode} />} />
+          <Route path="/categories" element={<ShopPage products={products} addToCart={addToCart} searchQuery={searchQuery} darkMode={darkMode} />} />
+          <Route path="/product/:id" element={<ProductPage products={products} addToCart={addToCart} darkMode={darkMode} />} />
+          <Route path="/cart" element={<CartPage cart={cart} products={products} setCart={setCart} darkMode={darkMode} />} />
+          <Route path="/account" element={<AccountPage user={user} setUser={setUser} darkMode={darkMode} inputStyle={inputStyle} labelStyle={labelStyle} cardStyle={cardStyle} />} />
+          <Route path="/login" element={<AuthPage mode="login" setUser={setUser} darkMode={darkMode} inputStyle={inputStyle} labelStyle={labelStyle} cardStyle={cardStyle} />} />
+          <Route path="/signup" element={<AuthPage mode="signup" setUser={setUser} darkMode={darkMode} inputStyle={inputStyle} labelStyle={labelStyle} cardStyle={cardStyle} />} />
+          <Route path="/merchant" element={<MerchantPage user={user} products={products} darkMode={darkMode} cardStyle={cardStyle} />} />
+          <Route path="/become-seller" element={<BecomeSellerPage user={user} setUser={setUser} darkMode={darkMode} inputStyle={inputStyle} labelStyle={labelStyle} cardStyle={cardStyle} />} />
+          <Route path="*" element={<div style={{ padding: "60px 5%", textAlign: "center" }}><h1>Page not found</h1><Link to="/">Go Home</Link></div>} />
+        </Routes>
+
+        <footer style={{ background: "#111827", color: "#fff", padding: "40px 6%", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "20px" }}>
+          <div><strong>CHILVO</strong><p style={{ color: "#9ca3af" }}>Nigeria's marketplace for digital products.</p></div>
+          <div><p style={{ color: "#9ca3af" }}>© 2026 CHILVO. All rights reserved.</p></div>
+        </footer>
+      </div>
     </BrowserRouter>
+  );
+}
+
+// --- HOME PAGE ---
+function HomePage({ products, addToCart, darkMode }: { products: Product[]; addToCart: (id: number) => void; darkMode: boolean }) {
+  const featured = products.filter((p) => p.featured);
+  return (
+    <div>
+      <section className="hero" style={{ background: darkMode ? "#0f172a" : "#fff" }}>
+        <div style={{ background: "linear-gradient(135deg, #0066FF 0%, #0047B3 45%, #002D7A 100%)", borderRadius: "24px", padding: "32px", color: "#fff" }}>
+          <p style={{ color: "#93c5fd", fontWeight: 800, fontSize: "13px", letterSpacing: "0.14em" }}>CHILVO MARKETPLACE</p>
+          <h1 style={{ fontSize: "clamp(2.5rem, 6vw, 4.5rem)", lineHeight: 1, margin: "12px 0" }}>Buy & Sell<br />Digital Products<br />In Nigeria</h1>
+          <p style={{ color: "#dbeafe", lineHeight: 1.7 }}>Courses, ebooks, templates, music & more — from trusted Nigerian creators.</p>
+          <div style={{ display: "flex", gap: "10px", marginTop: "20px", flexWrap: "wrap" }}>
+            <Link to="/shop" style={{ background: "#fff", color: "#0047B3", padding: "13px 20px", borderRadius: "10px", fontWeight: 800, textDecoration: "none" }}>Browse Shop</Link>
+            <Link to="/become-seller" style={{ background: "transparent", color: "#fff", border: "1px solid #fff", padding: "13px 20px", borderRadius: "10px", fontWeight: 800, textDecoration: "none" }}>Become a Seller</Link>
+          </div>
+        </div>
+        <div className="hero-card" style={{ background: "#111827" }}>
+          <p>FEATURED</p>
+          <h2>Learn. Create. Earn.</h2>
+          <span>Top-rated digital products from Nigerian creators.</span>
+        </div>
+      </section>
+      <section className="categories" style={{ background: darkMode ? "#0f172a" : "#f8fafc" }}>
+        <div className="section-heading"><h2>Shop by Category</h2><p>Find what you need, fast.</p></div>
+        <div className="category-grid">
+          {["Courses", "Ebooks", "Templates", "Music"].map((c) => (
+            <Link key={c} to="/shop" className="category-card" style={{ background: darkMode ? "#1e293b" : "#fff", textDecoration: "none" }}><span>{c.toUpperCase()}</span><h3>{c}</h3><p>Explore {c.toLowerCase()} from Nigerian creators.</p></Link>
+          ))}
+        </div>
+      </section>
+      <section className="featured" style={{ background: darkMode ? "#0f172a" : "#f8fafc" }}>
+        <div className="section-heading"><h2>Featured Products</h2><p>Best sellers this week.</p></div>
+        <div className="product-grid">
+          {featured.map((p) => (
+            <div key={p.id} className="product-card" style={{ background: darkMode ? "#1e293b" : "#fff" }}>
+              <Link to={`/product/${p.id}`}><div className="product-image"><img src={p.image} alt={p.name} /></div></Link>
+              <div className="product-info"><span>{p.category.toUpperCase()}</span><h3><Link to={`/product/${p.id}`} style={{ textDecoration: "none" }}>{p.name}</Link></h3><p>{p.description.slice(0, 80)}...</p><div className="product-bottom"><strong>₦{p.price.toLocaleString()}</strong><button onClick={() => addToCart(p.id)}>Add to Cart</button></div></div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+// --- SHOP PAGE ---
+function ShopPage({ products, addToCart, searchQuery, darkMode }: { products: Product[]; addToCart: (id: number) => void; searchQuery: string; darkMode: boolean }) {
+  const [cat, setCat] = useState("All");
+  const filtered = products.filter((p) => (cat === "All" || p.category === cat) && (searchQuery === "" || p.name.toLowerCase().includes(searchQuery.toLowerCase())));
+  return (
+    <div className="shop-page" style={{ background: darkMode ? "#0f172a" : "#f8fafc" }}>
+      <div className="shop-hero" style={{ background: darkMode ? "#0f172a" : "#fff" }}><h1>Shop Digital Products</h1><p>Instant download after payment. Secure checkout.</p></div>
+      <div className="shop-content">
+        <div className="category-filter">{categories.map((c) => (<button key={c} className={cat === c ? "active" : ""} onClick={() => setCat(c)}>{c}</button>))}</div>
+        <div className="results-heading"><h2>{cat === "All" ? "All Products" : cat}</h2><span>{filtered.length} products</span></div>
+        <div className="product-grid">
+          {filtered.map((p) => (
+            <div key={p.id} className="product-card" style={{ background: darkMode ? "#1e293b" : "#fff" }}>
+              <Link to={`/product/${p.id}`}><div className="product-image"><img src={p.image} alt={p.name} /></div></Link>
+              <div className="product-info"><span>{p.category.toUpperCase()}</span><h3><Link to={`/product/${p.id}`} style={{ textDecoration: "none" }}>{p.name}</Link></h3><p>{p.description.slice(0, 80)}...</p><div className="product-meta"><div><strong>₦{p.price.toLocaleString()}</strong><span className="rating">⭐ {p.rating} ({p.reviews})</span></div><button onClick={() => addToCart(p.id)} style={{ background: "#111827", color: "#fff", border: "none", padding: "10px 14px", borderRadius: "9px", fontWeight: 700 }}>Add</button></div></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- PRODUCT PAGE ---
+function ProductPage({ products, addToCart, darkMode }: { products: Product[]; addToCart: (id: number) => void; darkMode: boolean }) {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const p = products.find((x) => x.id === Number(id));
+  if (!p) return <div style={{ padding: "60px 5%" }}>Product not found. <Link to="/shop">Back to Shop</Link></div>;
+  return (
+    <div style={{ padding: "40px 6%", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "100vh" }}>
+      <button onClick={() => navigate(-1)} style={{ background: "transparent", border: "none", fontWeight: 700, marginBottom: "16px" }}>← Back</button>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "30px" }} className="product-layout">
+        <div className="product-details-image"><img src={p.image} alt={p.name} /></div>
+        <div style={{ background: darkMode ? "#1e293b" : "#fff", padding: "24px", borderRadius: "16px" }}>
+          <span style={{ color: "#2563eb", fontWeight: 800, fontSize: "12px" }}>{p.category.toUpperCase()}</span>
+          <h1 style={{ fontSize: "28px", margin: "10px 0" }}>{p.name}</h1>
+          <p>⭐ {p.rating} ({p.reviews} reviews) • by {p.seller}</p>
+          <p style={{ lineHeight: 1.7, color: darkMode ? "#cbd5e1" : "#667085" }}>{p.description}</p>
+          <h2>₦{p.price.toLocaleString()} {p.oldPrice && <span style={{ textDecoration: "line-through", color: "#9ca3af", fontSize: "16px" }}>₦{p.oldPrice.toLocaleString()}</span>}</h2>
+          <button onClick={() => { addToCart(p.id); navigate("/cart"); }} style={{ width: "100%", background: "#2563eb", color: "#fff", border: "none", padding: "14px", borderRadius: "10px", fontWeight: 800, marginTop: "16px" }}>Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- CART PAGE ---
+function CartPage({ cart, products, setCart, darkMode }: { cart: number[]; products: Product[]; setCart: (c: number[]) => void; darkMode: boolean }) {
+  const items = cart.map((id) => products.find((p) => p.id === id)).filter(Boolean) as Product[];
+  const total = items.reduce((s, p) => s + p.price, 0);
+  if (items.length === 0) return <div style={{ padding: "80px 6%", textAlign: "center", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "70vh" }}><h1>Your cart is empty</h1><p>Browse products and add some.</p><Link to="/shop" style={{ background: "#2563eb", color: "#fff", padding: "12px 20px", borderRadius: "10px", display: "inline-block", marginTop: "16px", textDecoration: "none" }}>Browse Shop</Link></div>;
+  return (
+    <div style={{ padding: "40px 6%", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "100vh" }}>
+      <h1>Your Cart ({items.length})</h1>
+      <div style={{ display: "grid", gap: "14px", marginTop: "20px" }}>
+        {items.map((p, i) => (
+          <div key={i} style={{ display: "flex", gap: "14px", background: darkMode ? "#1e293b" : "#fff", padding: "14px", borderRadius: "14px", alignItems: "center" }}>
+            <img src={p.image} alt={p.name} style={{ width: "80px", height: "80px", objectFit: "cover", borderRadius: "10px" }} />
+            <div style={{ flex: 1 }}><strong>{p.name}</strong><p style={{ margin: "4px 0", color: "#667085" }}>{p.seller}</p><strong>₦{p.price.toLocaleString()}</strong></div>
+            <button onClick={() => setCart(cart.filter((_, idx) => idx !== i))} style={{ background: "transparent", border: "none", fontSize: "18px" }}>✕</button>
+          </div>
+        ))}
+      </div>
+      <div style={{ background: darkMode ? "#1e293b" : "#fff", padding: "20px", borderRadius: "14px", marginTop: "20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <strong>Total: ₦{total.toLocaleString()}</strong>
+        <button style={{ background: "#2563eb", color: "#fff", border: "none", padding: "13px 20px", borderRadius: "10px", fontWeight: 800 }}>Checkout</button>
+      </div>
+    </div>
+  );
+}
+
+// --- ACCOUNT / AUTH ---
+function AccountPage({ user, setUser, darkMode, inputStyle, labelStyle, cardStyle }: any) {
+  if (!user) return <div style={{ padding: "80px 6%", textAlign: "center" }}><h1>Please login</h1><Link to="/login">Login</Link></div>;
+  return (
+    <div style={{ padding: "40px 6%", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "100vh" }}>
+      <h1>My Account</h1>
+      <div style={{ ...cardStyle, marginTop: "20px", maxWidth: "600px" }}>
+        <p><strong>Name:</strong> {user.name}</p>
+        <p><strong>Email:</strong> {user.email}</p>
+        <p><strong>Role:</strong> {user.role}</p>
+        {user.storeName && <p><strong>Store:</strong> {user.storeName}</p>}
+        <button onClick={() => setUser(null)} style={{ background: "#ef4444", color: "#fff", border: "none", padding: "12px 18px", borderRadius: "10px", fontWeight: 700, marginTop: "12px" }}>Sign Out</button>
+      </div>
+    </div>
+  );
+}
+
+function AuthPage({ mode, setUser, darkMode, inputStyle, labelStyle, cardStyle }: any) {
+  const navigate = useNavigate();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const newUser: User = { name: name || "CHILVO User", email, password, role: "buyer" };
+    setUser(newUser);
+    navigate("/account");
+  };
+  return (
+    <div style={{ padding: "40px 6%", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "100vh", display: "flex", justifyContent: "center" }}>
+      <form onSubmit={submit} style={{ ...cardStyle, width: "100%", maxWidth: "480px", height: "fit-content" }}>
+        <h1 style={{ marginTop: 0 }}>{mode === "login" ? "Login" : "Create Account"}</h1>
+        {mode === "signup" && (<><label style={labelStyle}>Full Name</label><input style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} required /></>)}
+        <label style={labelStyle}>Email</label><input style={inputStyle} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <label style={{ ...labelStyle, marginTop: "14px" }}>Password</label>
+        <div style={{ position: "relative" }}><input style={{ ...inputStyle, paddingRight: "44px" }} type={showPass ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} required /><button type="button" className="password-eye-btn" onClick={() => setShowPass(!showPass)} style={{ position: "absolute", right: "6px", top: "50%", transform: "translateY(-50%)", background: "transparent", border: "none", fontSize: "16px" }}>{showPass ? "🙈" : "👁️"}</button></div>
+        <button type="submit" style={{ width: "100%", background: "#2563eb", color: "#fff", border: "none", padding: "14px", borderRadius: "10px", fontWeight: 800, marginTop: "20px" }}>{mode === "login" ? "Login" : "Sign Up"}</button>
+        <p style={{ textAlign: "center", marginTop: "14px" }}>{mode === "login" ? <>No account? <Link to="/signup">Sign Up</Link></> : <>Have account? <Link to="/login">Login</Link></>}</p>
+      </form>
+    </div>
+  );
+}
+
+function BecomeSellerPage({ user, setUser, darkMode, inputStyle, labelStyle, cardStyle }: any) {
+  const navigate = useNavigate();
+  const [storeName, setStoreName] = useState("");
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (user) { setUser({ ...user, role: "seller", storeName, isApproved: false }); navigate("/merchant"); }
+    else { navigate("/signup"); }
+  };
+  return (
+    <div style={{ padding: "40px 6%", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "100vh", display: "flex", justifyContent: "center" }}>
+      <form onSubmit={submit} style={{ ...cardStyle, width: "100%", maxWidth: "520px", height: "fit-content" }}>
+        <h1 style={{ marginTop: 0 }}>Become a Seller</h1>
+        <p>Sell your digital products on CHILVO. No approval needed to start.</p>
+        <label style={labelStyle}>Store Name</label><input style={inputStyle} value={storeName} onChange={(e) => setStoreName(e.target.value)} placeholder="e.g. My Digital Store" required />
+        <button type="submit" style={{ width: "100%", background: "#2563eb", color: "#fff", border: "none", padding: "14px", borderRadius: "10px", fontWeight: 800, marginTop: "20px" }}>Create My Store</button>
+      </form>
+    </div>
+  );
+}
+
+function MerchantPage({ user, products, darkMode, cardStyle }: any) {
+  if (!user) return <div style={{ padding: "80px 6%", textAlign: "center" }}><h1>Login to view Merchant Dashboard</h1><Link to="/login">Login</Link></div>;
+  const myProducts = products.filter((p: Product) => p.sellerEmail === user.email || p.seller === user.storeName);
+  return (
+    <div style={{ padding: "40px 6%", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "100vh" }}>
+      <h1>Merchant Dashboard</h1>
+      <p>Welcome, {user.name} {user.storeName ? `• ${user.storeName}` : ""}</p>
+      <div style={{ ...cardStyle, marginTop: "20px" }}>
+        <h3 style={{ marginTop: 0 }}>Your Products ({myProducts.length})</h3>
+        {myProducts.length === 0 ? <p>You have no products yet. Upload your first product.</p> : myProducts.map((p: Product) => <p key={p.id}>• {p.name} — ₦{p.price.toLocaleString()}</p>)}
+      </div>
+    </div>
   );
 }
 
