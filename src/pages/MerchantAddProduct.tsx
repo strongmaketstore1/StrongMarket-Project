@@ -110,6 +110,7 @@ export default function MerchantAddProduct() {
             <option value="ebooks">Ebooks</option>
             <option value="design">Design</option>
             <option value="music">Music</option>
+            <option value="guides">Guides</option>
           </select>
         </label>
         {category === "music" && (
