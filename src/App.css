@@ -761,44 +761,6 @@ z-index: 100;
   }
 }
 
-/* FIXED - Big links ONLY inside mobile menu, NOT header */
-@media (max-width: 1024px) {
-  #chilvo-mobile-navigation a,
-  #chilvo-mobile-navigation button {
-    font-size: 26px !important;
-    line-height: 1.4 !important;
-    font-weight: 800 !important;
-    padding-top: 22px !important;
-    padding-bottom: 22px !important;
-    min-height: 72px !important;
-  }
-
-  /* Header stays small */
-  header.navbar .cart-btn,
-  header.navbar .search-btn,
-  header.navbar .mobile-menu-btn {
-    font-size: 14px !important;
-    font-weight: 600 !important;
-    padding: 8px 12px !important;
-    min-height: 38px !important;
-    line-height: 1.2 !important;
-  }
-
-  header.navbar .cart-btn span {
-    font-size: 12px !important;
-    padding: 0 5px !important;
-    min-height: 20px !important;
-  }
-}
-
-/* FORCE BIG MENU - catch EVERY tag inside menu */
-header.navbar #chilvo-mobile-navigation *,
-#chilvo-mobile-navigation * {
-  font-size: 26px !important;
-  line-height: 1.4 !important;
-  font-weight: 800 !important;
-}
-
 .password-eye-btn {
   width: 32px !important;
   min-width: 32px !important;
@@ -833,9 +795,7 @@ body.dark-mode .search-btn {
   border: none !important;
 }
 
-/* ===== CHILVO FINAL FIX - ONLY THIS AT BOTTOM ===== */
-
-/* 1. CART - No black box, visible icon */
+/* ===== CHILVO FINAL FIX - CART + HERO ===== */
 .cart-btn,
 .cart-button,
 .cart-icon,
@@ -861,7 +821,78 @@ body.dark-mode .cart-btn svg circle {
   fill: #ffffff !important;
 }
 
-/* 2. HERO - ONLY home hero blue, NOT other pages */
 .hero > div:first-child {
   background: linear-gradient(135deg, #0066FF 0%, #0047B3 45%, #002D7A 100%) !important;
+}
+
+/* ===== GOOGLE PLAY STORE MENU - SIMPLE + CLEAN ===== */
+/* This overrides the old BIG menu. Must stay at VERY BOTTOM */
+
+#chilvo-mobile-navigation {
+  background: #f8fafc !important;
+  padding: 12px 12px 24px !important;
+  gap: 0 !important;
+}
+
+#chilvo-mobile-navigation a,
+#chilvo-mobile-navigation button {
+  font-size: 16px !important;
+  line-height: 1.3 !important;
+  font-weight: 500 !important;
+  padding: 14px 16px !important;
+  min-height: 52px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid #eef2f7 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  color: #111827 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+}
+
+/* Small icons like Play Store - not huge emojis */
+#chilvo-mobile-navigation a span:first-child,
+#chilvo-mobile-navigation button span:first-child {
+  font-size: 20px !important;
+  line-height: 1 !important;
+  width: 24px !important;
+  min-width: 24px !important;
+  text-align: center !important;
+  font-weight: 400 !important;
+}
+
+/* Last item in menu - no line under it */
+#chilvo-mobile-navigation a:last-child,
+#chilvo-mobile-navigation button:last-child {
+  border-bottom: none !important;
+}
+
+/* Header stays small */
+header.navbar .cart-btn,
+header.navbar .search-btn,
+header.navbar .mobile-menu-btn {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  padding: 8px 12px !important;
+  min-height: 38px !important;
+  line-height: 1.2 !important;
+}
+
+header.navbar .cart-btn span {
+  font-size: 12px !important;
+  padding: 0 5px !important;
+  min-height: 20px !important;
+}
+
+/* Dark mode - Play Store dark style */
+body.dark-mode #chilvo-mobile-navigation {
+  background: #0f172a !important;
+}
+body.dark-mode #chilvo-mobile-navigation a,
+body.dark-mode #chilvo-mobile-navigation button {
+  background: #1e293b !important;
+  color: #ffffff !important;
+  border-bottom-color: #334155 !important;
 }
