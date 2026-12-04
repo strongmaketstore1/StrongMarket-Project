@@ -35,7 +35,7 @@ type User = {
 const initialProducts: Product[] = [
   { id: 1, name: "Notion Productivity Masterclass", category: "Courses", price: 15000, oldPrice: 25000, description: "Master Notion from zero to pro. Build dashboards, track goals, and organize your entire life and business in one place.", rating: 4.9, reviews: 214, image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=800&q=80", seller: "Chilvo Academy", sellerEmail: "academy@chilvo.com", featured: true, isNew: true },
   { id: 2, name: "AI Prompt Engineering Pack (500+ Prompts)", category: "Templates", price: 8000, oldPrice: 15000, description: "500+ tested prompts for business, content, coding, and marketing. Copy, paste, and get better results from ChatGPT instantly.", rating: 4.8, reviews: 189, image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80", seller: "PromptLab", sellerEmail: "hello@promptlab.com", featured: true },
-  { id: 3, name: "Instagram Growth Ebook 2026", category: "Ebooks", price: 5000, oldPrice: 12000, description: "The complete guide to growing on Instagram in 2026. Reels strategy, hooks, and content calendar included.", rating: 4.7, reviews: 156, image: "https://images.unsplash,com/photo-1611162617213-7d7a39e9b1d7?w=800&q=80", seller: "GrowthHub", sellerEmail: "hi@growthhub.com", featured: true },
+  { id: 3, name: "Instagram Growth Ebook 2026", category: "Ebooks", price: 5000, oldPrice: 12000, description: "The complete guide to growing on Instagram in 2026. Reels strategy, hooks, and content calendar included.", rating: 4.7, reviews: 156, image: "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&q=80", seller: "GrowthHub", sellerEmail: "hi@growthhub.com", featured: true },
   { id: 4, name: "Lo-Fi Beats Pack (20 Royalty-Free Beats)", category: "Music", price: 12000, description: "20 high-quality lo-fi beats for your YouTube videos, podcasts, and content. 100% royalty-free, commercial use allowed.", rating: 4.9, reviews: 98, image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&q=80", seller: "BeatMaker NG", sellerEmail: "beats@beatmaker.com", featured: true },
   { id: 5, name: "Canva Template Bundle (200+ Designs)", category: "Templates", price: 10000, oldPrice: 18000, description: "200+ professional Canva templates for social media, presentations, and business. Just edit and post.", rating: 4.8, reviews: 342, image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&q=80", seller: "DesignStudio", sellerEmail: "hello@designstudio.com", featured: false },
   { id: 6, name: "Freelancing Starter Course", category: "Courses", price: 20000, oldPrice: 35000, description: "Learn how to get your first 10 clients on Upwork and Fiverr. Includes proposal templates and pricing guide.", rating: 4.9, reviews: 267, image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80", seller: "Chilvo Academy", sellerEmail: "academy@chilvo.com", featured: false },
@@ -76,7 +76,9 @@ function App() {
 
   // --- STYLES ---
   const cardStyle: React.CSSProperties = { background: darkMode ? "#1e293b" : "#fff", border: darkMode ? "1px solid #334155" : "1px solid #e5e7eb", borderRadius: "16px", padding: "20px" };
-  
+  const inputStyle: React.CSSProperties = { width: "100%", padding: "12px", borderRadius: "10px", border: "1px solid #d1d5db", boxSizing: "border-box" };
+  const labelStyle: React.CSSProperties = { display: "block", fontSize: "0.85rem", fontWeight: 700, marginBottom: "6px" };
+
   // Play Store menu - small + clean
   const navLinkStyle: React.CSSProperties = {
     display: "flex",
