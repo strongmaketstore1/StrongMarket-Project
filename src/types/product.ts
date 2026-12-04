@@ -1,4 +1,4 @@
-export type ProductCategory = "templates" | "prompt-packs" | "ebooks" | "design" | "music";
+export type ProductCategory = "templates" | "prompt-packs" | "ebooks" | "design" | "music" | "guides";
 
 export interface Product {
   id: string;
