@@ -93,7 +93,6 @@ function Home({ isDark }: { isDark: boolean }) {
     { label: "Design", to: "/shop?category=design", desc: "Logo packs, flyers, UI kits and design assets.", icon: "⬢", gradient: "linear-gradient(135deg,#0066FF,#00A3FF)", badge: "TRENDING" },
     { label: "Music", to: "/shop?category=music", desc: "Beats, songs and sound packs.", icon: "♫", gradient: "linear-gradient(135deg,#0ea5e9,#0369a1)", badge: "FRESH" },
     { label: "Guides", to: "/shop?category=guides", desc: "Step-by-step guides to learn and grow faster.", icon: "📚", gradient: "linear-gradient(135deg,#7c3aed,#4c1d95)", badge: "LEARN" },
-    { label: "All Products", to: "/shop", desc: "Browse everything in CHILVO in one place.", icon: "✦", gradient: "linear-gradient(135deg,#111111,#434343)", badge: "VIEW ALL" },
   ];
 
   return (
@@ -344,7 +343,7 @@ function AppContent() {
   };
 
   return (
-      <div className="app" style={{ width: "100%", overflowX: "hidden", paddingTop: "82px", background: bg, color: text, minHeight: "100vh" }}>
+      <div className="app" style={{ width: "100%", overflowX: "hidden", paddingTop: "63px", background: bg, color: text, minHeight: "100vh" }}>
         <header className="navbar" style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 10000, background: bg, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", padding: "10px 12px", width: "100%", boxSizing: "border-box", borderBottom: `1px solid ${border}` }}>
           <Link
             className="logo"
@@ -387,7 +386,7 @@ function AppContent() {
         {mobileMenuOpen && (
           <nav
             id="chilvo-mobile-navigation"
-            style={{ display: "flex", flexDirection: "column", background: menuBg, padding: "16px 16px 80px", width: "100%", boxSizing: "border-box", position: "fixed", top: "82px", left: 0, right: 0, bottom: 0, height: "calc(100vh - 82px)", minHeight: "calc(100vh - 82px)", overflowY: "auto", zIndex: 9999 }}
+            style={{ display: "flex", flexDirection: "column", background: menuBg, padding: "16px 16px 80px", width: "100%", boxSizing: "border-box", position: "fixed", top: "63px", left: 0, right: 0, bottom: 0, height: "calc(100vh - 63px)", minHeight: "calc(100vh - 63px)", overflowY: "auto", zIndex: 9999 }}
           >
             <Link to="/" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
               <span>🏠</span> Home
