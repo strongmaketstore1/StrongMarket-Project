@@ -75,11 +75,8 @@ function App() {
   const cartCount = cart.length;
 
   // --- STYLES ---
-  const pageStyle: React.CSSProperties = { minHeight: "100vh", background: darkMode ? "#0f172a" : "#f8fafc", color: darkMode ? "#fff" : "#111827" };
   const cardStyle: React.CSSProperties = { background: darkMode ? "#1e293b" : "#fff", border: darkMode ? "1px solid #334155" : "1px solid #e5e7eb", borderRadius: "16px", padding: "20px" };
-  const inputStyle: React.CSSProperties = { width: "100%", padding: "13px 14px", borderRadius: "10px", border: darkMode ? "1px solid #334155" : "1px solid #d1d5db", background: darkMode ? "#0f172a" : "#fff", color: darkMode ? "#fff" : "#111827", fontSize: "15px", outline: "none", boxSizing: "border-box" };
-  const labelStyle: React.CSSProperties = { display: "block", fontSize: "13px", fontWeight: 700, marginBottom: "6px", color: darkMode ? "#e2e8f0" : "#374151" };
-
+  
   // Play Store menu - small + clean
   const navLinkStyle: React.CSSProperties = {
     display: "flex",
