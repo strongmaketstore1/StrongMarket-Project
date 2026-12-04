@@ -1,898 +1,396 @@
-:root {
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
-  color: #111827;
-  background: #f8fafc;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  background: #f8fafc;
-}
-
-button,
-a {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.app {
-  min-height: 100vh;
-}
-
-/* Header and desktop navigation */
-.navbar {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 30px;
-  padding: 20px 6%;
-  background: rgba(255, 255, 255, 0.94);
-  border-bottom: 1px solid #e5e7eb;
-  backdrop-filter: blur(14px);
-}
-
-.logo {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-}
-
-.logo img {
-  width: auto;
-  height: 42px;
-  max-width: 160px;
-  object-fit: contain;
-  display: block;
-}
-
-.logo span {
-  color: #2563eb;
-}
-
-.navbar nav {
-  display: flex;
-  gap: 28px;
-  color: #4b5563;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.navbar nav a:hover {
-  color: #2563eb;
-}
-
-.nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.search-btn,
-.cart-btn,
-.secondary-btn {
-  border: 1px solid #d1d5db;
-  background: white;
-  color: #111827;
-  padding: 11px 17px;
-  border-radius: 10px;
-  font-weight: 700;
-}
-
-.cart-btn {
-  border-color: #111827;
-  background: #111827;
-  color: white;
-}
-
-.mobile-menu-btn {
-  display: none;
-}
-
-.search-icon {
-  display: none;
-}
-
-/* Homepage hero */
-.hero {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 70px;
-  align-items: center;
-  padding: 100px 6% 110px;
-  background: white;
-}
-
-.hero-content {
-  max-width: 760px;
-}
-
-.eyebrow {
-  margin: 0 0 16px;
-  color: #2563eb;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-}
-
-.hero h1 {
-  max-width: 780px;
-  margin: 0;
-  font-size: clamp(3rem, 6vw, 5.8rem);
-  line-height: 0.98;
-  letter-spacing: -0.065em;
-}
-
-.hero h1 span {
-  display: block;
-  color: #2563eb;
-}
-
-.hero-text {
-  max-width: 650px;
-  margin: 28px 0 34px;
-  color: #667085;
-  font-size: 1.12rem;
-  line-height: 1.75;
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.primary-btn {
-  border: 0;
-  border-radius: 10px;
-  padding: 14px 22px;
-  background: #2563eb;
-  color: white;
-  font-weight: 800;
-}
-
-.primary-btn:hover {
-  background: #1d4ed8;
-}
-
-/* Featured homepage card */
-.hero-card {
-  position: relative;
-  min-height: 420px;
-  padding: 40px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  overflow: hidden;
-  border-radius: 28px;
-  background: #111827;
-  color: white;
-  box-shadow: 0 30px 70px rgba(15, 23, 42, 0.2);
-}
-
-.card-glow {
-  position: absolute;
-  width: 260px;
-  height: 260px;
-  top: -80px;
-  right: -60px;
-  border-radius: 50%;
-  background: #2563eb;
-  filter: blur(20px);
-  opacity: 0.7;
-}
-
-.hero-card p,
-.hero-card h2,
-.hero-card span {
-  position: relative;
-}
-
-.hero-card p {
-  margin: 0 0 14px;
-  color: #93c5fd;
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.15em;
-}
-
-.hero-card h2 {
-  max-width: 350px;
-  margin: 0 0 12px;
-  font-size: 2.5rem;
-  line-height: 1.05;
-}
-
-.hero-card span {
-  color: #cbd5e1;
-}
-
-/* Homepage categories and featured products */
-.categories,
-.featured {
-  padding: 100px 6%;
-}
-
-.categories {
-  background: #f8fafc;
-}
-
-.section-heading {
-  max-width: 680px;
-  margin-bottom: 42px;
-}
-
-.section-heading h2 {
-  margin: 0 0 12px;
-  font-size: clamp(2rem, 4vw, 3.3rem);
-  letter-spacing: -0.05em;
-}
-
-.section-heading > p:last-child {
-  margin: 0;
-  color: #667085;
-  line-height: 1.7;
-}
-
-.category-grid,
-.product-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-}
-
-.category-card {
-  padding: 30px;
-  min-height: 210px;
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 18px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.category-card:hover,
-.product-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
-}
-
-.category-card span {
-  color: #2563eb;
-  font-size: 0.8rem;
-  font-weight: 800;
-}
-
-.category-card h3 {
-  margin: 42px 0 10px;
-  font-size: 1.25rem;
-}
-
-.category-card p,
-.product-info p {
-  margin: 0;
-  color: #667085;
-  line-height: 1.6;
-}
-
-.product-grid {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.product-card {
-  overflow: hidden;
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 18px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.product-image {
-  min-height: 240px;
-  display: grid;
-  place-items: center;
-  background: #e5e7eb;
-  color: #374151;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-}
-
-.product-image img {
-  width: 100%;
-  height: 240px;
-  object-fit: cover;
-  display: block;
-}
-
-.product-info {
-  padding: 24px;
-}
-
-.product-info > span {
-  color: #2563eb;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-}
-
-.product-info h3 {
-  margin: 9px 0 8px;
-  font-size: 1.3rem;
-}
-
-.product-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  margin-top: 22px;
-}
-
-.product-bottom strong {
-  font-size: 1.2rem;
-}
-
-.product-bottom button {
-  border: 0;
-  border-radius: 9px;
-  padding: 10px 14px;
-  background: #111827;
-  color: white;
-  font-weight: 700;
-}
-
-/* Footer */
-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 30px;
-  padding: 50px 6%;
-  background: #111827;
-  color: white;
-}
-
-footer p {
-  color: #9ca3af;
-}
-
-/* Tablet layouts */
-@media (max-width: 1000px) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
-
-  .category-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .product-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* General mobile page layouts */
-@media (max-width: 600px) {
-  .hero,
-  .categories,
-  .featured {
-    padding-left: 5%;
-    padding-right: 5%;
-  }
-
-  .hero {
-    padding-top: 70px;
-  }
-
-  .hero h1 {
-    font-size: 3rem;
-  }
-
-  .hero-card {
-    min-height: 320px;
-  }
-
-  .category-grid {
-    grid-template-columns: 1fr;
-  }
-
-  footer {
-    flex-direction: column;
-  }
-}
-
-/* Shop page */
-.shop-page {
-  min-height: 100vh;
-  background: #f8fafc;
-}
-
-.shop-hero {
-  padding: 90px 6%;
-  background: white;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.shop-hero h1 {
-  max-width: 800px;
-  margin: 0 0 20px;
-  font-size: clamp(2.8rem, 6vw, 5rem);
-  line-height: 1;
-  letter-spacing: -0.06em;
-}
-
-.shop-hero > p:last-child {
-  max-width: 650px;
-  margin: 0;
-  color: #667085;
-  font-size: 1.1rem;
-  line-height: 1.7;
-}
-
-.shop-content {
-  padding: 60px 6% 100px;
-}
-
-.category-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 50px;
-}
-
-.category-filter button {
-  border: 1px solid #d1d5db;
-  border-radius: 999px;
-  padding: 10px 16px;
-  background: white;
-  color: #374151;
-  font-weight: 700;
-}
-
-.category-filter button:hover,
-.category-filter button.active {
-  border-color: #2563eb;
-  background: #2563eb;
-  color: white;
-}
-
-.results-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 25px;
-}
-
-.results-heading h2 {
-  margin: 0;
-  font-size: 2rem;
-  letter-spacing: -0.04em;
-}
-
-.results-heading span {
-  color: #667085;
-}
-
-.product-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  margin-top: 22px;
-}
-
-.product-meta > div {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.rating {
-  color: #667085;
-  font-size: 0.8rem;
-}
-
-/* Product details image */
-.product-details-image {
-  min-height: 420px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 18px;
-  background: #e5e7eb;
-}
-
-.product-details-image img {
-  width: 100%;
-  height: 420px;
-  object-fit: cover;
-  display: block;
-}
-
-/* Mobile navigation */
-@media (max-width: 600px) {
-  .navbar {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 12px 5%;
-  }
-
-  .navbar > .logo {
-    flex-shrink: 0;
-  }
-
-  .navbar .logo img {
-    width: auto;
-    height: 42px;
-    max-width: 160px;
-  }
-
-  .nav-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    margin-left: auto;
-    flex-shrink: 0;
-  }
-
-  .search-btn,
-  .cart-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 42px;
-    padding: 8px 10px;
-    border-radius: 10px;
-  }
-
-  .search-icon {
-    display: inline;
-    font-size: 1.5rem;
-    line-height: 1;
-  }
-
-  .search-label {
-    display: none;
-  }
-
-  .mobile-menu-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 42px;
-    height: 42px;
-    padding: 0;
-    border: 1px solid #d1d5db;
-    border-radius: 10px;
-    background: white;
-    color: #111827;
-    font-size: 1.4rem;
-  }
-
-  .navbar nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    z-index: 49;
-    width: 100%;
-    flex-direction: column;
-    gap: 0;
-    padding: 10px 5% 16px;
-    border-top: 1px solid #e5e7eb;
-    background: white;
-    box-shadow: 0 12px 20px rgba(15, 23, 42, 0.1);
-    font-size: 0.95rem;
-  }
-
-  .navbar nav.mobile-nav-open {
-    display: flex;
-  }
-
-  .navbar nav a,
-  .navbar nav button {
-    display: block;
-    width: 100%;
-    padding: 13px 8px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: #374151;
-    text-align: left;
-    font-weight: 600;
-  }
-
-  .navbar nav a:hover,
-  .navbar nav button:hover {
-    background: #eff6ff;
-    color: #2563eb;
-  }
-}
-
-/* CHILVO mobile menu visibility fix */
-@media (max-width: 600px) {
-  header.navbar {
-    position: sticky;
-    isolation: isolate;
-  }
-
-  #chilvo-mobile-navigation {
-    display: none;
-  }
-
-  #chilvo-mobile-navigation.mobile-nav-open {
-    display: flex;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    width: 100%;
-    flex-direction: column;
-    gap: 0;
-    padding: 12px 5% 16px;
-    background: #ffffff;
-    border-top: 1px solid #e5e7eb;
-    box-shadow: 0 12px 20px rgba(15, 23, 42, 0.1);
-  }
-}
-
-/* CHILVO mobile menu button */
-.mobile-menu-btn {
-display: none;
-}
-
-@media (max-width: 600px) {
-header.navbar .mobile-menu-btn {
-display: inline-flex !important;
-align-items: center;
-justify-content: center;
-flex-shrink: 0;
-width: 42px;
-height: 42px;
-padding: 0;
-border: 1px solid #d1d5db;
-border-radius: 10px;
-background: #ffffff;
-color: #111827;
-font-size: 1.4rem;
-cursor: pointer;
-}
-
-header.navbar #chilvo-mobile-navigation {
-display: none !important;
-}
-
-header.navbar #chilvo-mobile-navigation.mobile-nav-open {
-display: flex !important;
-position: absolute;
-top: 100%;
-left: 0;
-right: 0;
-width: 100%;
-flex-direction: column;
-gap: 0;
-padding: 12px 5% 16px;
-background: #ffffff;
-border-top: 1px solid #e5e7eb;
-box-shadow: 0 12px 20px rgba(15, 23, 42, 0.1);
-z-index: 100;
-}
-}
-
-/* CHILVO mobile navigation */
-.mobile-menu-btn {
-  display: none;
-}
-
-@media (max-width: 1024px) {
-  header.navbar {
-    position: relative;
-  }
-
-  header.navbar .nav-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: auto;
-  }
-
-  header.navbar .mobile-menu-btn {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 42px;
-    height: 42px;
-    padding: 0;
-    border: 1px solid #d1d5db;
-    border-radius: 10px;
-    background: #ffffff;
-    color: #111827;
-    font-size: 1.4rem;
-    cursor: pointer;
-  }
-
-  header.navbar #chilvo-mobile-navigation {
-    display: none !important;
-  }
-
-  header.navbar #chilvo-mobile-navigation.mobile-nav-open {
-    display: flex !important;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    width: 100%;
-    box-sizing: border-box;
-    flex-direction: column;
-    gap: 0;
-    padding: 12px 5% 16px;
-    background: #ffffff;
-    border-top: 1px solid #e5e7eb;
-    box-shadow: 0 12px 20px rgba(15, 23, 42, 0.1);
-    z-index: 1000;
-  }
-}
-
-.password-eye-btn {
-  width: 32px !important;
-  min-width: 32px !important;
-  max-width: 32px !important;
-  height: 32px !important;
-  flex: none !important;
-  margin: 0 !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-/* ===== CHILVO DARK MODE - FIXED ===== */
-body.dark-mode { background: #0f172a !important; color: #ffffff !important; }
-body.dark-mode main,
-body.dark-mode section { background-color: #0f172a !important; }
-body.dark-mode h1,
-body.dark-mode h2,
-body.dark-mode h3,
-body.dark-mode label { color: #ffffff !important; }
-body.dark-mode input,
-body.dark-mode textarea,
-body.dark-mode select { background: #1e293b !important; color: #ffffff !important; border: 1px solid #334155 !important; }
-body.dark-mode input::placeholder { color: #94a3b8 !important; }
-body.dark-mode #chilvo-mobile-navigation a,
-body.dark-mode #chilvo-mobile-navigation button { color: #ffffff !important; }
-body.dark-mode .product-card,
-body.dark-mode .category-card { background: #1e293b !important; border: 1px solid #334155 !important; }
-body.dark-mode .search-btn {
-  background: transparent !important;
-  color: #ffffff !important;
-  border: none !important;
-}
-
-/* ===== CHILVO FINAL FIX - CART + HERO ===== */
-.cart-btn,
-.cart-button,
-.cart-icon,
-a[href*="cart"] {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.cart-btn svg {
-  stroke: #111111 !important;
-}
-.cart-btn svg circle {
-  fill: #111111 !important;
-  stroke: none !important;
-}
-
-body.dark-mode .cart-btn svg {
-  stroke: #ffffff !important;
-}
-body.dark-mode .cart-btn svg circle {
-  fill: #ffffff !important;
-}
-
-.hero > div:first-child {
-  background: linear-gradient(135deg, #0066FF 0%, #0047B3 45%, #002D7A 100%) !important;
-}
-
-/* ===== GOOGLE PLAY STORE MENU - SIMPLE + CLEAN ===== */
-/* This overrides the old BIG menu. Must stay at VERY BOTTOM */
-
-#chilvo-mobile-navigation {
-  background: #f8fafc !important;
-  padding: 12px 12px 24px !important;
-  gap: 0 !important;
-}
-
-#chilvo-mobile-navigation a,
-#chilvo-mobile-navigation button {
-  font-size: 16px !important;
-  line-height: 1.3 !important;
-  font-weight: 500 !important;
-  padding: 14px 16px !important;
-  min-height: 52px !important;
-  margin: 0 !important;
-  border: none !important;
-  border-bottom: 1px solid #eef2f7 !important;
-  border-radius: 0 !important;
-  background: #ffffff !important;
-  color: #111827 !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 16px !important;
-}
-
-/* Small icons like Play Store - not huge emojis */
-#chilvo-mobile-navigation a span:first-child,
-#chilvo-mobile-navigation button span:first-child {
-  font-size: 20px !important;
-  line-height: 1 !important;
-  width: 24px !important;
-  min-width: 24px !important;
-  text-align: center !important;
-  font-weight: 400 !important;
-}
-
-/* Last item in menu - no line under it */
-#chilvo-mobile-navigation a:last-child,
-#chilvo-mobile-navigation button:last-child {
-  border-bottom: none !important;
-}
-
-/* Header stays small */
-header.navbar .cart-btn,
-header.navbar .search-btn,
-header.navbar .mobile-menu-btn {
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  padding: 8px 12px !important;
-  min-height: 38px !important;
-  line-height: 1.2 !important;
-}
-
-header.navbar .cart-btn span {
-  font-size: 12px !important;
-  padding: 0 5px !important;
-  min-height: 20px !important;
-}
-
-/* Dark mode - Play Store dark style */
-body.dark-mode #chilvo-mobile-navigation {
-  background: #0f172a !important;
-}
-body.dark-mode #chilvo-mobile-navigation a,
-body.dark-mode #chilvo-mobile-navigation button {
-  background: #1e293b !important;
-  color: #ffffff !important;
-  border-bottom-color: #334155 !important;
-}
+import { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route, Link, useNavigate, useParams } from "react-router-dom";
+import "./App.css";
+import logo from "./assets/chilvo-logo.png";
+
+// --- TYPES ---
+type Product = {
+  id: number;
+  name: string;
+  category: string;
+  price: number;
+  oldPrice?: number;
+  description: string;
+  rating: number;
+  reviews: number;
+  image: string;
+  seller: string;
+  sellerEmail?: string;
+  featured?: boolean;
+  isNew?: boolean;
+};
+
+type User = {
+  name: string;
+  email: string;
+  password: string;
+  role: "buyer" | "seller" | "admin";
+  storeName?: string;
+  isApproved?: boolean;
+  bio?: string;
+  avatar?: string;
+};
+
+// --- DATA ---
+const initialProducts: Product[] = [
+  { id: 1, name: "Notion Productivity Masterclass", category: "Courses", price: 15000, oldPrice: 25000, description: "Master Notion from zero to pro. Build dashboards, track goals, and organize your entire life and business in one place.", rating: 4.9, reviews: 214, image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=800&q=80", seller: "Chilvo Academy", sellerEmail: "academy@chilvo.com", featured: true, isNew: true },
+  { id: 2, name: "AI Prompt Engineering Pack (500+ Prompts)", category: "Templates", price: 8000, oldPrice: 15000, description: "500+ tested prompts for business, content, coding, and marketing. Copy, paste, and get better results from ChatGPT instantly.", rating: 4.8, reviews: 189, image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80", seller: "PromptLab", sellerEmail: "hello@promptlab.com", featured: true },
+  { id: 3, name: "Instagram Growth Ebook 2026", category: "Ebooks", price: 5000, oldPrice: 12000, description: "The complete guide to growing on Instagram in 2026. Reels strategy, hooks, and content calendar included.", rating: 4.7, reviews: 156, image: "https://images.unsplash,com/photo-1611162617213-7d7a39e9b1d7?w=800&q=80", seller: "GrowthHub", sellerEmail: "hi@growthhub.com", featured: true },
+  { id: 4, name: "Lo-Fi Beats Pack (20 Royalty-Free Beats)", category: "Music", price: 12000, description: "20 high-quality lo-fi beats for your YouTube videos, podcasts, and content. 100% royalty-free, commercial use allowed.", rating: 4.9, reviews: 98, image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&q=80", seller: "BeatMaker NG", sellerEmail: "beats@beatmaker.com", featured: true },
+  { id: 5, name: "Canva Template Bundle (200+ Designs)", category: "Templates", price: 10000, oldPrice: 18000, description: "200+ professional Canva templates for social media, presentations, and business. Just edit and post.", rating: 4.8, reviews: 342, image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&q=80", seller: "DesignStudio", sellerEmail: "hello@designstudio.com", featured: false },
+  { id: 6, name: "Freelancing Starter Course", category: "Courses", price: 20000, oldPrice: 35000, description: "Learn how to get your first 10 clients on Upwork and Fiverr. Includes proposal templates and pricing guide.", rating: 4.9, reviews: 267, image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80", seller: "Chilvo Academy", sellerEmail: "academy@chilvo.com", featured: false },
+  { id: 7, name: "Crypto Trading Basics Ebook", category: "Ebooks", price: 7000, oldPrice: 14000, description: "Learn crypto trading safely. Understand charts, risk management, and how to avoid scams.", rating: 4.6, reviews: 178, image: "https://images.unsplash.com/photo-1518546305927-5a555bb7020d?w=800&q=80", seller: "CryptoEdu", sellerEmail: "hello@cryptoedu.com", featured: false },
+  { id: 8, name: "Afrobeats Drum Kit (500+ Sounds)", category: "Music", price: 9000, description: "500+ premium Afrobeats drum sounds, loops, and one-shots. Used by top producers in Lagos and Accra.", rating: 4.8, reviews: 145, image: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800&q=80", seller: "BeatMaker NG", sellerEmail: "beats@beatmaker.com", featured: false, isNew: true },
+];
+
+const categories = ["All", "Courses", "Ebooks", "Templates", "Music", "Software"];
+
+function getStored<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch { return fallback; }
+}
+function setStored(key: string, value: unknown) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+function App() {
+  const [products] = useState<Product[]>(() => getStored("chilvo-products", initialProducts));
+  const [cart, setCart] = useState<number[]>(() => getStored("chilvo-cart", []));
+  const [user, setUser] = useState<User | null>(() => getStored("chilvo-user", null));
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => getStored("chilvo-dark", false));
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => { setStored("chilvo-cart", cart); }, [cart]);
+  useEffect(() => { setStored("chilvo-user", user); }, [user]);
+  useEffect(() => {
+    setStored("chilvo-dark", darkMode);
+    document.body.classList.toggle("dark-mode", darkMode);
+  }, [darkMode]);
+
+  const addToCart = (id: number) => setCart((c) => [...c, id]);
+  const cartCount = cart.length;
+
+  // --- STYLES ---
+  const pageStyle: React.CSSProperties = { minHeight: "100vh", background: darkMode ? "#0f172a" : "#f8fafc", color: darkMode ? "#fff" : "#111827" };
+  const cardStyle: React.CSSProperties = { background: darkMode ? "#1e293b" : "#fff", border: darkMode ? "1px solid #334155" : "1px solid #e5e7eb", borderRadius: "16px", padding: "20px" };
+  const inputStyle: React.CSSProperties = { width: "100%", padding: "13px 14px", borderRadius: "10px", border: darkMode ? "1px solid #334155" : "1px solid #d1d5db", background: darkMode ? "#0f172a" : "#fff", color: darkMode ? "#fff" : "#111827", fontSize: "15px", outline: "none", boxSizing: "border-box" };
+  const labelStyle: React.CSSProperties = { display: "block", fontSize: "13px", fontWeight: 700, marginBottom: "6px", color: darkMode ? "#e2e8f0" : "#374151" };
+
+  // Play Store menu - small + clean
+  const navLinkStyle: React.CSSProperties = {
+    display: "flex",
+    alignItems: "center",
+    gap: "16px",
+    padding: "14px 16px",
+    minHeight: "52px",
+    fontSize: "16px",
+    fontWeight: 500,
+    color: darkMode ? "#ffffff" : "#111827",
+    background: darkMode ? "#1e293b" : "#ffffff",
+    borderBottom: darkMode ? "1px solid #334155" : "1px solid #eef2f7",
+    textDecoration: "none",
+    width: "100%",
+    boxSizing: "border-box",
+  };
+
+  return (
+    <BrowserRouter>
+      <div className="app" style={{ background: darkMode ? "#0f172a" : "#f8fafc", color: darkMode ? "#fff" : "#111827" }}>
+        {/* HEADER */}
+        <header className="navbar" style={{ background: darkMode ? "#0f172a" : "#fff", borderBottom: darkMode ? "1px solid #334155" : "1px solid #e5e7eb", position: "relative" }}>
+          <Link to="/" className="logo" onClick={() => setMobileNavOpen(false)}>
+            <img src={logo} alt="CHILVO" />
+          </Link>
+
+          <div className="nav-actions">
+            <button className="search-btn" onClick={() => setSearchOpen(!searchOpen)} style={{ background: "transparent", border: "none", fontSize: "20px" }}>🔍</button>
+            <Link to="/cart" className="cart-btn" style={{ background: "transparent", border: "none", color: darkMode ? "#fff" : "#111", fontSize: "20px", textDecoration: "none" }}>
+              🛒 {cartCount > 0 && <span style={{ background: "#2563eb", color: "#fff", fontSize: "11px", padding: "2px 6px", borderRadius: "999px" }}>{cartCount}</span>}
+            </Link>
+            <button onClick={() => setDarkMode(!darkMode)} style={{ background: "transparent", border: "none", fontSize: "20px" }}>{darkMode ? "☀️" : "🌙"}</button>
+            <button className="mobile-menu-btn" onClick={() => setMobileNavOpen(!mobileNavOpen)}>☰</button>
+          </div>
+
+          {/* MOBILE MENU - HOME FIXED AT TOP */}
+          <nav id="chilvo-mobile-navigation" className={mobileNavOpen ? "mobile-nav-open" : ""} style={{
+            display: mobileNavOpen ? "flex" : "none",
+            flexDirection: "column",
+            position: "absolute",
+            top: "100%",
+            left: 0,
+            right: 0,
+            width: "100%",
+            background: darkMode ? "#0f172a" : "#f8fafc",
+            padding: "12px 12px 24px",
+            gap: 0,
+            zIndex: 1000,
+            maxHeight: "75vh",
+            overflowY: "auto",
+            boxShadow: "0 12px 20px rgba(0,0,0,0.1)",
+            boxSizing: "border-box"
+          }}>
+            {/* HOME - FIRST ITEM, ALWAYS VISIBLE */}
+            <Link to="/" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>🏠</span><span>Home</span>
+            </Link>
+            <Link to="/shop" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>🛍️</span><span>Shop</span>
+            </Link>
+            <Link to="/categories" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>📂</span><span>Categories</span>
+            </Link>
+            <Link to="/account" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>👤</span><span>My Account</span>
+            </Link>
+            <Link to="/merchant" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>🏪</span><span>Merchant Dashboard</span>
+            </Link>
+            <Link to="/become-seller" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>💼</span><span>Become a Seller</span>
+            </Link>
+            {user ? (
+              <button onClick={() => { setUser(null); setMobileNavOpen(false); }} style={{ ...navLinkStyle, border: "none", textAlign: "left", cursor: "pointer", borderBottom: "none" }}>
+                <span>🚪</span><span>Sign Out ({user.name})</span>
+              </button>
+            ) : (
+              <>
+                <Link to="/login" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+                  <span>🔑</span><span>Login</span>
+                </Link>
+                <Link to="/signup" style={{ ...navLinkStyle, borderBottom: "none" }} onClick={() => setMobileNavOpen(false)}>
+                  <span>✨</span><span>Sign Up</span>
+                </Link>
+              </>
+            )}
+          </nav>
+        </header>
+
+        {searchOpen && (
+          <div style={{ padding: "12px 5%", background: darkMode ? "#1e293b" : "#fff", borderBottom: "1px solid #e5e7eb" }}>
+            <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search products..." style={inputStyle} />
+          </div>
+        )}
+
+        <Routes>
+          <Route path="/" element={<HomePage products={products} addToCart={addToCart} darkMode={darkMode} />} />
+          <Route path="/shop" element={<ShopPage products={products} addToCart={addToCart} searchQuery={searchQuery} darkMode={darkMode} />} />
+          <Route path="/categories" element={<ShopPage products={products} addToCart={addToCart} searchQuery={searchQuery} darkMode={darkMode} />} />
+          <Route path="/product/:id" element={<ProductPage products={products} addToCart={addToCart} darkMode={darkMode} />} />
+          <Route path="/cart" element={<CartPage cart={cart} products={products} setCart={setCart} darkMode={darkMode} />} />
+          <Route path="/account" element={<AccountPage user={user} setUser={setUser} darkMode={darkMode} inputStyle={inputStyle} labelStyle={labelStyle} cardStyle={cardStyle} />} />
+          <Route path="/login" element={<AuthPage mode="login" setUser={setUser} darkMode={darkMode} inputStyle={inputStyle} labelStyle={labelStyle} cardStyle={cardStyle} />} />
+          <Route path="/signup" element={<AuthPage mode="signup" setUser={setUser} darkMode={darkMode} inputStyle={inputStyle} labelStyle={labelStyle} cardStyle={cardStyle} />} />
+          <Route path="/merchant" element={<MerchantPage user={user} products={products} darkMode={darkMode} cardStyle={cardStyle} />} />
+          <Route path="/become-seller" element={<BecomeSellerPage user={user} setUser={setUser} darkMode={darkMode} inputStyle={inputStyle} labelStyle={labelStyle} cardStyle={cardStyle} />} />
+          <Route path="*" element={<div style={{ padding: "60px 5%", textAlign: "center" }}><h1>Page not found</h1><Link to="/">Go Home</Link></div>} />
+        </Routes>
+
+        <footer style={{ background: "#111827", color: "#fff", padding: "40px 6%", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "20px" }}>
+          <div><strong>CHILVO</strong><p style={{ color: "#9ca3af" }}>Nigeria's marketplace for digital products.</p></div>
+          <div><p style={{ color: "#9ca3af" }}>© 2026 CHILVO. All rights reserved.</p></div>
+        </footer>
+      </div>
+    </BrowserRouter>
+  );
+}
+
+// --- HOME PAGE ---
+function HomePage({ products, addToCart, darkMode }: { products: Product[]; addToCart: (id: number) => void; darkMode: boolean }) {
+  const featured = products.filter((p) => p.featured);
+  return (
+    <div>
+      <section className="hero" style={{ background: darkMode ? "#0f172a" : "#fff" }}>
+        <div style={{ background: "linear-gradient(135deg, #0066FF 0%, #0047B3 45%, #002D7A 100%)", borderRadius: "24px", padding: "32px", color: "#fff" }}>
+          <p style={{ color: "#93c5fd", fontWeight: 800, fontSize: "13px", letterSpacing: "0.14em" }}>CHILVO MARKETPLACE</p>
+          <h1 style={{ fontSize: "clamp(2.5rem, 6vw, 4.5rem)", lineHeight: 1, margin: "12px 0" }}>Buy & Sell<br />Digital Products<br />In Nigeria</h1>
+          <p style={{ color: "#dbeafe", lineHeight: 1.7 }}>Courses, ebooks, templates, music & more — from trusted Nigerian creators.</p>
+          <div style={{ display: "flex", gap: "10px", marginTop: "20px", flexWrap: "wrap" }}>
+            <Link to="/shop" style={{ background: "#fff", color: "#0047B3", padding: "13px 20px", borderRadius: "10px", fontWeight: 800, textDecoration: "none" }}>Browse Shop</Link>
+            <Link to="/become-seller" style={{ background: "transparent", color: "#fff", border: "1px solid #fff", padding: "13px 20px", borderRadius: "10px", fontWeight: 800, textDecoration: "none" }}>Become a Seller</Link>
+          </div>
+        </div>
+        <div className="hero-card" style={{ background: "#111827" }}>
+          <p>FEATURED</p>
+          <h2>Learn. Create. Earn.</h2>
+          <span>Top-rated digital products from Nigerian creators.</span>
+        </div>
+      </section>
+      <section className="categories" style={{ background: darkMode ? "#0f172a" : "#f8fafc" }}>
+        <div className="section-heading"><h2>Shop by Category</h2><p>Find what you need, fast.</p></div>
+        <div className="category-grid">
+          {["Courses", "Ebooks", "Templates", "Music"].map((c) => (
+            <Link key={c} to="/shop" className="category-card" style={{ background: darkMode ? "#1e293b" : "#fff", textDecoration: "none" }}><span>{c.toUpperCase()}</span><h3>{c}</h3><p>Explore {c.toLowerCase()} from Nigerian creators.</p></Link>
+          ))}
+        </div>
+      </section>
+      <section className="featured" style={{ background: darkMode ? "#0f172a" : "#f8fafc" }}>
+        <div className="section-heading"><h2>Featured Products</h2><p>Best sellers this week.</p></div>
+        <div className="product-grid">
+          {featured.map((p) => (
+            <div key={p.id} className="product-card" style={{ background: darkMode ? "#1e293b" : "#fff" }}>
+              <Link to={`/product/${p.id}`}><div className="product-image"><img src={p.image} alt={p.name} /></div></Link>
+              <div className="product-info"><span>{p.category.toUpperCase()}</span><h3><Link to={`/product/${p.id}`} style={{ textDecoration: "none" }}>{p.name}</Link></h3><p>{p.description.slice(0, 80)}...</p><div className="product-bottom"><strong>₦{p.price.toLocaleString()}</strong><button onClick={() => addToCart(p.id)}>Add to Cart</button></div></div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+// --- SHOP PAGE ---
+function ShopPage({ products, addToCart, searchQuery, darkMode }: { products: Product[]; addToCart: (id: number) => void; searchQuery: string; darkMode: boolean }) {
+  const [cat, setCat] = useState("All");
+  const filtered = products.filter((p) => (cat === "All" || p.category === cat) && (searchQuery === "" || p.name.toLowerCase().includes(searchQuery.toLowerCase())));
+  return (
+    <div className="shop-page" style={{ background: darkMode ? "#0f172a" : "#f8fafc" }}>
+      <div className="shop-hero" style={{ background: darkMode ? "#0f172a" : "#fff" }}><h1>Shop Digital Products</h1><p>Instant download after payment. Secure checkout.</p></div>
+      <div className="shop-content">
+        <div className="category-filter">{categories.map((c) => (<button key={c} className={cat === c ? "active" : ""} onClick={() => setCat(c)}>{c}</button>))}</div>
+        <div className="results-heading"><h2>{cat === "All" ? "All Products" : cat}</h2><span>{filtered.length} products</span></div>
+        <div className="product-grid">
+          {filtered.map((p) => (
+            <div key={p.id} className="product-card" style={{ background: darkMode ? "#1e293b" : "#fff" }}>
+              <Link to={`/product/${p.id}`}><div className="product-image"><img src={p.image} alt={p.name} /></div></Link>
+              <div className="product-info"><span>{p.category.toUpperCase()}</span><h3><Link to={`/product/${p.id}`} style={{ textDecoration: "none" }}>{p.name}</Link></h3><p>{p.description.slice(0, 80)}...</p><div className="product-meta"><div><strong>₦{p.price.toLocaleString()}</strong><span className="rating">⭐ {p.rating} ({p.reviews})</span></div><button onClick={() => addToCart(p.id)} style={{ background: "#111827", color: "#fff", border: "none", padding: "10px 14px", borderRadius: "9px", fontWeight: 700 }}>Add</button></div></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- PRODUCT PAGE ---
+function ProductPage({ products, addToCart, darkMode }: { products: Product[]; addToCart: (id: number) => void; darkMode: boolean }) {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const p = products.find((x) => x.id === Number(id));
+  if (!p) return <div style={{ padding: "60px 5%" }}>Product not found. <Link to="/shop">Back to Shop</Link></div>;
+  return (
+    <div style={{ padding: "40px 6%", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "100vh" }}>
+      <button onClick={() => navigate(-1)} style={{ background: "transparent", border: "none", fontWeight: 700, marginBottom: "16px" }}>← Back</button>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "30px" }} className="product-layout">
+        <div className="product-details-image"><img src={p.image} alt={p.name} /></div>
+        <div style={{ background: darkMode ? "#1e293b" : "#fff", padding: "24px", borderRadius: "16px" }}>
+          <span style={{ color: "#2563eb", fontWeight: 800, fontSize: "12px" }}>{p.category.toUpperCase()}</span>
+          <h1 style={{ fontSize: "28px", margin: "10px 0" }}>{p.name}</h1>
+          <p>⭐ {p.rating} ({p.reviews} reviews) • by {p.seller}</p>
+          <p style={{ lineHeight: 1.7, color: darkMode ? "#cbd5e1" : "#667085" }}>{p.description}</p>
+          <h2>₦{p.price.toLocaleString()} {p.oldPrice && <span style={{ textDecoration: "line-through", color: "#9ca3af", fontSize: "16px" }}>₦{p.oldPrice.toLocaleString()}</span>}</h2>
+          <button onClick={() => { addToCart(p.id); navigate("/cart"); }} style={{ width: "100%", background: "#2563eb", color: "#fff", border: "none", padding: "14px", borderRadius: "10px", fontWeight: 800, marginTop: "16px" }}>Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- CART PAGE ---
+function CartPage({ cart, products, setCart, darkMode }: { cart: number[]; products: Product[]; setCart: (c: number[]) => void; darkMode: boolean }) {
+  const items = cart.map((id) => products.find((p) => p.id === id)).filter(Boolean) as Product[];
+  const total = items.reduce((s, p) => s + p.price, 0);
+  if (items.length === 0) return <div style={{ padding: "80px 6%", textAlign: "center", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "70vh" }}><h1>Your cart is empty</h1><p>Browse products and add some.</p><Link to="/shop" style={{ background: "#2563eb", color: "#fff", padding: "12px 20px", borderRadius: "10px", display: "inline-block", marginTop: "16px", textDecoration: "none" }}>Browse Shop</Link></div>;
+  return (
+    <div style={{ padding: "40px 6%", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "100vh" }}>
+      <h1>Your Cart ({items.length})</h1>
+      <div style={{ display: "grid", gap: "14px", marginTop: "20px" }}>
+        {items.map((p, i) => (
+          <div key={i} style={{ display: "flex", gap: "14px", background: darkMode ? "#1e293b" : "#fff", padding: "14px", borderRadius: "14px", alignItems: "center" }}>
+            <img src={p.image} alt={p.name} style={{ width: "80px", height: "80px", objectFit: "cover", borderRadius: "10px" }} />
+            <div style={{ flex: 1 }}><strong>{p.name}</strong><p style={{ margin: "4px 0", color: "#667085" }}>{p.seller}</p><strong>₦{p.price.toLocaleString()}</strong></div>
+            <button onClick={() => setCart(cart.filter((_, idx) => idx !== i))} style={{ background: "transparent", border: "none", fontSize: "18px" }}>✕</button>
+          </div>
+        ))}
+      </div>
+      <div style={{ background: darkMode ? "#1e293b" : "#fff", padding: "20px", borderRadius: "14px", marginTop: "20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <strong>Total: ₦{total.toLocaleString()}</strong>
+        <button style={{ background: "#2563eb", color: "#fff", border: "none", padding: "13px 20px", borderRadius: "10px", fontWeight: 800 }}>Checkout</button>
+      </div>
+    </div>
+  );
+}
+
+// --- ACCOUNT / AUTH ---
+function AccountPage({ user, setUser, darkMode, inputStyle, labelStyle, cardStyle }: any) {
+  if (!user) return <div style={{ padding: "80px 6%", textAlign: "center" }}><h1>Please login</h1><Link to="/login">Login</Link></div>;
+  return (
+    <div style={{ padding: "40px 6%", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "100vh" }}>
+      <h1>My Account</h1>
+      <div style={{ ...cardStyle, marginTop: "20px", maxWidth: "600px" }}>
+        <p><strong>Name:</strong> {user.name}</p>
+        <p><strong>Email:</strong> {user.email}</p>
+        <p><strong>Role:</strong> {user.role}</p>
+        {user.storeName && <p><strong>Store:</strong> {user.storeName}</p>}
+        <button onClick={() => setUser(null)} style={{ background: "#ef4444", color: "#fff", border: "none", padding: "12px 18px", borderRadius: "10px", fontWeight: 700, marginTop: "12px" }}>Sign Out</button>
+      </div>
+    </div>
+  );
+}
+
+function AuthPage({ mode, setUser, darkMode, inputStyle, labelStyle, cardStyle }: any) {
+  const navigate = useNavigate();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const newUser: User = { name: name || "CHILVO User", email, password, role: "buyer" };
+    setUser(newUser);
+    navigate("/account");
+  };
+  return (
+    <div style={{ padding: "40px 6%", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "100vh", display: "flex", justifyContent: "center" }}>
+      <form onSubmit={submit} style={{ ...cardStyle, width: "100%", maxWidth: "480px", height: "fit-content" }}>
+        <h1 style={{ marginTop: 0 }}>{mode === "login" ? "Login" : "Create Account"}</h1>
+        {mode === "signup" && (<><label style={labelStyle}>Full Name</label><input style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} required /></>)}
+        <label style={labelStyle}>Email</label><input style={inputStyle} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <label style={{ ...labelStyle, marginTop: "14px" }}>Password</label>
+        <div style={{ position: "relative" }}><input style={{ ...inputStyle, paddingRight: "44px" }} type={showPass ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} required /><button type="button" className="password-eye-btn" onClick={() => setShowPass(!showPass)} style={{ position: "absolute", right: "6px", top: "50%", transform: "translateY(-50%)", background: "transparent", border: "none", fontSize: "16px" }}>{showPass ? "🙈" : "👁️"}</button></div>
+        <button type="submit" style={{ width: "100%", background: "#2563eb", color: "#fff", border: "none", padding: "14px", borderRadius: "10px", fontWeight: 800, marginTop: "20px" }}>{mode === "login" ? "Login" : "Sign Up"}</button>
+        <p style={{ textAlign: "center", marginTop: "14px" }}>{mode === "login" ? <>No account? <Link to="/signup">Sign Up</Link></> : <>Have account? <Link to="/login">Login</Link></>}</p>
+      </form>
+    </div>
+  );
+}
+
+function BecomeSellerPage({ user, setUser, darkMode, inputStyle, labelStyle, cardStyle }: any) {
+  const navigate = useNavigate();
+  const [storeName, setStoreName] = useState("");
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (user) { setUser({ ...user, role: "seller", storeName, isApproved: false }); navigate("/merchant"); }
+    else { navigate("/signup"); }
+  };
+  return (
+    <div style={{ padding: "40px 6%", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "100vh", display: "flex", justifyContent: "center" }}>
+      <form onSubmit={submit} style={{ ...cardStyle, width: "100%", maxWidth: "520px", height: "fit-content" }}>
+        <h1 style={{ marginTop: 0 }}>Become a Seller</h1>
+        <p>Sell your digital products on CHILVO. No approval needed to start.</p>
+        <label style={labelStyle}>Store Name</label><input style={inputStyle} value={storeName} onChange={(e) => setStoreName(e.target.value)} placeholder="e.g. My Digital Store" required />
+        <button type="submit" style={{ width: "100%", background: "#2563eb", color: "#fff", border: "none", padding: "14px", borderRadius: "10px", fontWeight: 800, marginTop: "20px" }}>Create My Store</button>
+      </form>
+    </div>
+  );
+}
+
+function MerchantPage({ user, products, darkMode, cardStyle }: any) {
+  if (!user) return <div style={{ padding: "80px 6%", textAlign: "center" }}><h1>Login to view Merchant Dashboard</h1><Link to="/login">Login</Link></div>;
+  const myProducts = products.filter((p: Product) => p.sellerEmail === user.email || p.seller === user.storeName);
+  return (
+    <div style={{ padding: "40px 6%", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "100vh" }}>
+      <h1>Merchant Dashboard</h1>
+      <p>Welcome, {user.name} {user.storeName ? `• ${user.storeName}` : ""}</p>
+      <div style={{ ...cardStyle, marginTop: "20px" }}>
+        <h3 style={{ marginTop: 0 }}>Your Products ({myProducts.length})</h3>
+        {myProducts.length === 0 ? <p>You have no products yet. Upload your first product.</p> : myProducts.map((p: Product) => <p key={p.id}>• {p.name} — ₦{p.price.toLocaleString()}</p>)}
+      </div>
+    </div>
+  );
+}
+
+export default App;
