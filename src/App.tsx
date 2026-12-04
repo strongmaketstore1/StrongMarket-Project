@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Link, useNavigate, useParams } from "react-router-dom";
 import "./App.css";
-import logo from "./assets/chilvo-logo.png";
 
 // --- TYPES ---
 type Product = {
@@ -79,7 +78,7 @@ function App() {
   const inputStyle: React.CSSProperties = { width: "100%", padding: "12px", borderRadius: "10px", border: "1px solid #d1d5db", boxSizing: "border-box" };
   const labelStyle: React.CSSProperties = { display: "block", fontSize: "0.85rem", fontWeight: 700, marginBottom: "6px" };
 
-  // Play Store menu - small + clean
+  // Menu style - like your screenshot
   const navLinkStyle: React.CSSProperties = {
     display: "flex",
     alignItems: "center",
@@ -96,13 +95,21 @@ function App() {
     boxSizing: "border-box",
   };
 
+  const handleLogout = () => { setUser(null); setMobileNavOpen(false); };
+  const handleDeleteAccount = () => {
+    if (window.confirm("Delete your account? This cannot be undone.")) {
+      setUser(null);
+      setCart([]);
+      setMobileNavOpen(false);
+    }
+  };
+
   return (
     <BrowserRouter>
       <div className="app" style={{ background: darkMode ? "#0f172a" : "#f8fafc", color: darkMode ? "#fff" : "#111827" }}>
-        {/* HEADER */}
         <header className="navbar" style={{ background: darkMode ? "#0f172a" : "#fff", borderBottom: darkMode ? "1px solid #334155" : "1px solid #e5e7eb", position: "relative" }}>
-          <Link to="/" className="logo" onClick={() => setMobileNavOpen(false)}>
-            <img src={logo} alt="CHILVO" />
+          <Link to="/" className="logo" onClick={() => setMobileNavOpen(false)} style={{ background: "#0066FF", color: "#fff", fontWeight: 900, fontSize: "18px", padding: "10px 12px", borderRadius: "6px", textDecoration: "none", letterSpacing: "0.02em" }}>
+            CHILVO
           </Link>
 
           <div className="nav-actions">
@@ -111,10 +118,10 @@ function App() {
               🛒 {cartCount > 0 && <span style={{ background: "#2563eb", color: "#fff", fontSize: "11px", padding: "2px 6px", borderRadius: "999px" }}>{cartCount}</span>}
             </Link>
             <button onClick={() => setDarkMode(!darkMode)} style={{ background: "transparent", border: "none", fontSize: "20px" }}>{darkMode ? "☀️" : "🌙"}</button>
-            <button className="mobile-menu-btn" onClick={() => setMobileNavOpen(!mobileNavOpen)}>☰</button>
+            <button className="mobile-menu-btn" onClick={() => setMobileNavOpen(!mobileNavOpen)}>{mobileNavOpen ? "✕" : "☰"}</button>
           </div>
 
-          {/* MOBILE MENU - HOME FIXED AT TOP */}
+          {/* MOBILE MENU - EXACTLY LIKE YOUR SCREENSHOT, HOME ON TOP */}
           <nav id="chilvo-mobile-navigation" className={mobileNavOpen ? "mobile-nav-open" : ""} style={{
             display: mobileNavOpen ? "flex" : "none",
             flexDirection: "column",
@@ -132,39 +139,54 @@ function App() {
             boxShadow: "0 12px 20px rgba(0,0,0,0.1)",
             boxSizing: "border-box"
           }}>
-            {/* HOME - FIRST ITEM, ALWAYS VISIBLE */}
+            {/* 1 - HOME ON TOP */}
             <Link to="/" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
               <span>🏠</span><span>Home</span>
             </Link>
+            {/* 2 - SHOP */}
             <Link to="/shop" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
               <span>🛍️</span><span>Shop</span>
             </Link>
-            <Link to="/categories" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
-              <span>📂</span><span>Categories</span>
-            </Link>
+            {/* 3 - MY ACCOUNT */}
             <Link to="/account" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
               <span>👤</span><span>My Account</span>
             </Link>
+            {/* 4 - MERCHANT DASHBOARD */}
             <Link to="/merchant" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
-              <span>🏪</span><span>Merchant Dashboard</span>
+              <span>📊</span><span>Merchant Dashboard</span>
             </Link>
-            <Link to="/become-seller" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
-              <span>💼</span><span>Become a Seller</span>
-            </Link>
+            {/* 5 - LOGOUT / LOGIN */}
             {user ? (
-              <button onClick={() => { setUser(null); setMobileNavOpen(false); }} style={{ ...navLinkStyle, border: "none", textAlign: "left", cursor: "pointer", borderBottom: "none" }}>
-                <span>🚪</span><span>Sign Out ({user.name})</span>
-              </button>
+              <>
+                <button onClick={handleLogout} style={{ ...navLinkStyle, border: "none", textAlign: "left", cursor: "pointer" }}>
+                  <span>🚪</span><span>Logout</span>
+                </button>
+                <button onClick={handleDeleteAccount} style={{ ...navLinkStyle, border: "none", textAlign: "left", cursor: "pointer" }}>
+                  <span>🗑️</span><span>Delete Account</span>
+                </button>
+              </>
             ) : (
               <>
                 <Link to="/login" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
                   <span>🔑</span><span>Login</span>
                 </Link>
-                <Link to="/signup" style={{ ...navLinkStyle, borderBottom: "none" }} onClick={() => setMobileNavOpen(false)}>
+                <Link to="/signup" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
                   <span>✨</span><span>Sign Up</span>
                 </Link>
               </>
             )}
+            {/* 6 - ABOUT */}
+            <Link to="/about" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>ℹ️</span><span>About</span>
+            </Link>
+            {/* 7 - PRIVACY POLICY */}
+            <Link to="/privacy" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>🔒</span><span>Privacy Policy</span>
+            </Link>
+            {/* 8 - DARK MODE */}
+            <button onClick={() => setDarkMode(!darkMode)} style={{ ...navLinkStyle, border: "none", borderBottom: "none", textAlign: "left", cursor: "pointer" }}>
+              <span>{darkMode ? "☀️" : "🌙"}</span><span>{darkMode ? "Light Mode" : "Dark Mode"}</span>
+            </button>
           </nav>
         </header>
 
@@ -180,11 +202,13 @@ function App() {
           <Route path="/categories" element={<ShopPage products={products} addToCart={addToCart} searchQuery={searchQuery} darkMode={darkMode} />} />
           <Route path="/product/:id" element={<ProductPage products={products} addToCart={addToCart} darkMode={darkMode} />} />
           <Route path="/cart" element={<CartPage cart={cart} products={products} setCart={setCart} darkMode={darkMode} />} />
-          <Route path="/account" element={<AccountPage user={user} setUser={setUser} darkMode={darkMode} inputStyle={inputStyle} labelStyle={labelStyle} cardStyle={cardStyle} />} />
+          <Route path="/account" element={<AccountPage user={user} setUser={setUser} darkMode={darkMode} cardStyle={cardStyle} />} />
           <Route path="/login" element={<AuthPage mode="login" setUser={setUser} darkMode={darkMode} inputStyle={inputStyle} labelStyle={labelStyle} cardStyle={cardStyle} />} />
           <Route path="/signup" element={<AuthPage mode="signup" setUser={setUser} darkMode={darkMode} inputStyle={inputStyle} labelStyle={labelStyle} cardStyle={cardStyle} />} />
           <Route path="/merchant" element={<MerchantPage user={user} products={products} darkMode={darkMode} cardStyle={cardStyle} />} />
           <Route path="/become-seller" element={<BecomeSellerPage user={user} setUser={setUser} darkMode={darkMode} inputStyle={inputStyle} labelStyle={labelStyle} cardStyle={cardStyle} />} />
+          <Route path="/about" element={<SimplePage title="About CHILVO" text="CHILVO is Nigeria's marketplace for digital products. Courses, ebooks, templates, music and more — from trusted Nigerian creators." darkMode={darkMode} />} />
+          <Route path="/privacy" element={<SimplePage title="Privacy Policy" text="We respect your privacy. Your data is stored on your device and is only used to make CHILVO work — your cart, your account and your preferences. We do not sell your personal information." darkMode={darkMode} />} />
           <Route path="*" element={<div style={{ padding: "60px 5%", textAlign: "center" }}><h1>Page not found</h1><Link to="/">Go Home</Link></div>} />
         </Routes>
 
@@ -194,6 +218,16 @@ function App() {
         </footer>
       </div>
     </BrowserRouter>
+  );
+}
+
+function SimplePage({ title, text, darkMode }: { title: string; text: string; darkMode: boolean }) {
+  return (
+    <div style={{ padding: "40px 6%", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "70vh" }}>
+      <h1>{title}</h1>
+      <p style={{ lineHeight: 1.7, maxWidth: "700px" }}>{text}</p>
+      <Link to="/">← Back Home</Link>
+    </div>
   );
 }
 
