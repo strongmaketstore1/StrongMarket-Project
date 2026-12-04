@@ -87,10 +87,10 @@ function Home({ isDark }: { isDark: boolean }) {
   const subText = isDark ? "#e2e8f0" : "#555555";
 
   const homeCategories = [
-    { label: "Templates", to: "/shop?category=templates", desc: "Ready-to-use templates for work, content, and projects.", icon: "▦", gradient: "linear-gradient(135deg,#7c3aed,#4f46e5)", badge: "BESTSELLER" },
+    { label: "Templates", to: "/shop?category=templates", desc: "Ready-to-use templates for work, content, and projects.", icon: "▦", gradient: "linear-gradient(135deg,#0066FF,#0047B3)", badge: "BESTSELLER" },
     { label: "AI Prompt Packs", to: "/shop?category=prompt-packs", desc: "Ready-to-use prompts for smarter, faster workflows.", icon: "✧", gradient: "linear-gradient(135deg,#f97316,#ea580c)", badge: "NEW" },
     { label: "Ebooks", to: "/shop?category=ebooks", desc: "Guides, ebooks and practical knowledge for growth.", icon: "◩", gradient: "linear-gradient(135deg,#059669,#065f46)", badge: "POPULAR" },
-    { label: "Design", to: "/shop?category=design", desc: "Logo packs, flyers, UI kits and design assets.", icon: "⬢", gradient: "linear-gradient(135deg,#db2777,#9333ea)", badge: "TRENDING" },
+    { label: "Design", to: "/shop?category=design", desc: "Logo packs, flyers, UI kits and design assets.", icon: "⬢", gradient: "linear-gradient(135deg,#0066FF,#00A3FF)", badge: "TRENDING" },
     { label: "Music", to: "/shop?category=music", desc: "Beats, songs and sound packs.", icon: "♫", gradient: "linear-gradient(135deg,#0ea5e9,#0369a1)", badge: "FRESH" },
     { label: "All Products", to: "/shop", desc: "Browse everything in CHILVO in one place.", icon: "✦", gradient: "linear-gradient(135deg,#111111,#434343)", badge: "VIEW ALL" },
   ];
@@ -98,7 +98,7 @@ function Home({ isDark }: { isDark: boolean }) {
   return (
     <main style={{ width: "100%", boxSizing: "border-box", overflowX: "hidden", background: isDark ? "#0f172a" : "#ffffff", color: textColor }}>
       <section className="hero" id="home" style={{ padding: "0", display: "flex", flexDirection: "column", gap: "0", width: "100%", boxSizing: "border-box" }}>
-        <div style={{ background: "linear-gradient(135deg,#0f172a 0%,#1e1b4b 45%,#4c1d95 100%)", padding: "32px 16px 28px", color: "#fff" }}>
+        <div style={{ background: "linear-gradient(135deg,#0066FF 0%,#0047B3 45%,#002D7A 100%)", padding: "32px 16px 28px", color: "#fff" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.25)", padding: "6px 12px", borderRadius: "999px", fontSize: "11px", fontWeight: 700, letterSpacing: "0.5px" }}>
             <span>⭐</span> TRUSTED BY 1,000+ CREATORS • INSTANT ACCESS
           </div>
@@ -188,10 +188,10 @@ function Home({ isDark }: { isDark: boolean }) {
 function CartButton() {
   const { itemCount } = useCart();
   return (
-    <Link className="cart-btn" to="/cart" aria-label="Cart" style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", background: "#111111", color: "#ffffff", width: "42px", height: "42px", borderRadius: "10px", textDecoration: "none" }}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="9" cy="21" r="1" fill="#ffffff" stroke="none" />
-        <circle cx="20" cy="21" r="1" fill="#ffffff" stroke="none" />
+    <Link className="cart-btn" to="/cart" aria-label="Cart" style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", color: "#111111", width: "42px", height: "42px", borderRadius: "10px", textDecoration: "none" }}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="9" cy="21" r="1" fill="#111111" stroke="none" />
+        <circle cx="20" cy="21" r="1" fill="#111111" stroke="none" />
         <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
       </svg>
       <span style={{ position: "absolute", top: "-6px", right: "-6px", background: "#ef4444", color: "#ffffff", minWidth: "20px", height: "20px", borderRadius: "999px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", fontWeight: 700, padding: "0 5px", border: "2px solid #ffffff" }}>
