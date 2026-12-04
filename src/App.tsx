@@ -388,8 +388,8 @@ function AppContent() {
             id="chilvo-mobile-navigation"
             style={{ display: "flex", flexDirection: "column", background: menuBg, padding: "96px 16px 80px", width: "100%", boxSizing: "border-box", position: "fixed", top: 0, left: 0, right: 0, bottom: 0, height: "100vh", minHeight: "100vh", overflowY: "auto", zIndex: 9999 }}
           >
-            <Link to="/" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
-              <span>🏠</span> Home
+            <Link to="/" style={navLinkStyle} onClick={() => setMobileNavOpen(false)}>
+              <span>🏠</span><span>Home</span>
             </Link>
             <Link to="/shop" onClick={() => setMobileMenuOpen(false)} style={navLinkStyle}>
               <span>🛍️</span> Shop
