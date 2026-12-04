@@ -925,3 +925,7 @@ body.dark-mode .cart-btn svg {
 body.dark-mode .cart-btn svg circle {
   fill: #ffffff !important;
 }
+/* CHILVO BLUE HERO - final fix */
+.hero > div:first-child {
+  background: linear-gradient(135deg, #0066FF 0%, #0047B3 45%, #002D7A 100%) !important;
+}
