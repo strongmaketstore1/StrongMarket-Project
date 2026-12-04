@@ -541,5 +541,3 @@ function App() {
 }
 
 export default App;
-
-Check this code is there Nigeria in it
