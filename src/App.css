@@ -832,75 +832,10 @@ body.dark-mode .search-btn {
   color: #ffffff !important;
   border: none !important;
 }
-.cart-btn,
-.cart-button,
-.cart-icon,
-a[href*="cart"] {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  }
-/* Cart icon - black in light mode, white in dark mode */
-.cart-btn svg {
-  stroke: #111111 !important;
-}
-.cart-btn svg circle {
-  fill: #111111 !important;
-  stroke: none !important;
-}
 
-body.dark-mode .cart-btn svg {
-  stroke: #ffffff !important;
-}
-body.dark-mode .cart-btn svg circle {
-  fill: #ffffff !important;
-  }
-/* --- CHILVO BLUE HERO - match logo --- */
-.hero,
-.hero-section,
-.hero-banner,
-[class*="hero"] {
-  background: linear-gradient(135deg, #0066FF 0%, #0047B3 55%, #002D7A 100%) !important;
-}
+/* ===== CHILVO FINAL FIX - ONLY THIS AT BOTTOM ===== */
 
-/* Make the small glass cards match blue too */
-.hero .hero-card,
-.hero [class*="card"],
-.hero [class*="badge"] {
-  background: rgba(255, 255, 255, 0.12) !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
-}
-
-/* Templates button - blue glass instead of purple */
-.hero a[href*="template"],
-.hero button:nth-of-type(2) {
-  background: rgba(255, 255, 255, 0.15) !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
-}
-/* ===== CHILVO FULL FIX - BLUE HERO + CLEAN CART ===== */
-
-/* 1. HERO - Force Chilvo Blue (logo blue) */
-.hero,
-.hero-section,
-.hero-banner,
-.banner,
-.jumbotron,
-main > section:first-of-type,
-.app > section:first-of-type,
-.app > div:nth-child(2) {
-  background: linear-gradient(135deg, #0066FF 0%, #0047B3 55%, #002D7A 100%) !important;
-  background-color: #0066FF !important;
-}
-
-/* 2. Glass cards inside hero - blue tint, not purple */
-.hero *,
-.hero-section *,
-main > section:first-of-type * {
-  border-color: rgba(255, 255, 255, 0.25) !important;
-}
-
-/* 3. CART - No black box, visible icon */
+/* 1. CART - No black box, visible icon */
 .cart-btn,
 .cart-button,
 .cart-icon,
@@ -925,7 +860,8 @@ body.dark-mode .cart-btn svg {
 body.dark-mode .cart-btn svg circle {
   fill: #ffffff !important;
 }
-/* CHILVO BLUE HERO - final fix */
+
+/* 2. HERO - ONLY home hero blue, NOT other pages */
 .hero > div:first-child {
   background: linear-gradient(135deg, #0066FF 0%, #0047B3 45%, #002D7A 100%) !important;
 }
