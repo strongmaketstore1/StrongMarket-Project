@@ -19,13 +19,15 @@ const categories: {
   { label: "Ebooks", value: "ebooks" },
   { label: "Design", value: "design" },
   { label: "Music", value: "music" },
+  { label: "Guides", value: "guides" },
 ];
 
 function normalizeCategory(raw: any): ProductCategory {
   const s = String(raw || "").toLowerCase().trim();
   if (s === "templates" || s === "template") return "templates";
   if (s === "prompt-packs" || s === "prompt-pack" || s === "ai prompt packs") return "prompt-packs";
-  if (s === "ebooks" || s === "ebook" || s === "guides" || s === "guide" || s === "courses" || s === "course") return "ebooks";
+  if (s === "ebooks" || s === "ebook" || s === "courses" || s === "course") return "ebooks";
+  if (s === "guides" || s === "guide") return "guides";
   if (s === "design") return "design";
   if (s === "music") return "music";
   return "templates";
