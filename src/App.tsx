@@ -92,6 +92,7 @@ function Home({ isDark }: { isDark: boolean }) {
     { label: "Ebooks", to: "/shop?category=ebooks", desc: "Guides, ebooks and practical knowledge for growth.", icon: "◩", gradient: "linear-gradient(135deg,#059669,#065f46)", badge: "POPULAR" },
     { label: "Design", to: "/shop?category=design", desc: "Logo packs, flyers, UI kits and design assets.", icon: "⬢", gradient: "linear-gradient(135deg,#0066FF,#00A3FF)", badge: "TRENDING" },
     { label: "Music", to: "/shop?category=music", desc: "Beats, songs and sound packs.", icon: "♫", gradient: "linear-gradient(135deg,#0ea5e9,#0369a1)", badge: "FRESH" },
+    { label: "Guides", to: "/shop?category=guides", desc: "Step-by-step guides to learn and grow faster.", icon: "📚", gradient: "linear-gradient(135deg,#7c3aed,#4c1d95)", badge: "LEARN" },
     { label: "All Products", to: "/shop", desc: "Browse everything in CHILVO in one place.", icon: "✦", gradient: "linear-gradient(135deg,#111111,#434343)", badge: "VIEW ALL" },
   ];
 
