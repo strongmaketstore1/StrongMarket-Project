@@ -314,7 +314,7 @@ function CartPage({ cart, products, setCart, darkMode }: { cart: number[]; produ
 }
 
 // --- ACCOUNT / AUTH ---
-function AccountPage({ user, setUser, darkMode, inputStyle, labelStyle, cardStyle }: any) {
+function AccountPage({ user, setUser, darkMode, cardStyle }: any) {
   if (!user) return <div style={{ padding: "80px 6%", textAlign: "center" }}><h1>Please login</h1><Link to="/login">Login</Link></div>;
   return (
     <div style={{ padding: "40px 6%", background: darkMode ? "#0f172a" : "#f8fafc", minHeight: "100vh" }}>
