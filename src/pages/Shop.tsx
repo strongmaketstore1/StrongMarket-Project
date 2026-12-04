@@ -23,6 +23,7 @@ const CATS = [
   { id: "ebooks", label: "Ebooks" },
   { id: "design", label: "Design" },
   { id: "music", label: "Music" },
+  { id: "guides", label: "Guides" },
 ];
 
 export default function Shop() {
