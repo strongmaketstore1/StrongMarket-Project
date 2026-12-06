@@ -4,104 +4,62 @@ export interface PaystackPaymentData {
   currency?: "NGN" | "USD";
   reference?: string;
   callback_url?: string;
-  firstName?: string;
-  lastName?: string;
-  phone?: string;
   metadata?: Record<string, unknown>;
 }
 
 export interface PaystackSuccessResponse {
   reference: string;
   message: string;
-  transactionId?: string;
 }
 
-interface PaystackInitializeResponse {
-  status: boolean;
-  message: string;
-  data?: {
-    authorization_url?: string;
-    access_code?: string;
-    reference?: string;
-  };
+declare global {
+  interface Window {
+    PaystackPop?: any;
+  }
+}
+
+function loadPaystackScript(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (window.PaystackPop) return resolve();
+    const script = document.createElement("script");
+    script.src = "https://js.paystack.co/v1/inline.js";
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Could not load Paystack. Check your internet."));
+    document.body.appendChild(script);
+  });
 }
 
 export async function startPaystackPayment(
   data: PaystackPaymentData,
-  _publicKey: string,
+  publicKey: string,
   onSuccess: (response: PaystackSuccessResponse) => void,
   onCancel: (() => void) | undefined,
   onError?: (error: Error) => void,
 ) {
   try {
-    if (!data.email) {
-      throw new Error("Email address is required.");
-    }
+    if (!data.email) throw new Error("Email address is required.");
+    if (!data.amount || data.amount <= 0) throw new Error("A valid payment amount is required.");
+    if (!publicKey) throw new Error("Paystack public key is missing. Check VITE_PAYSTACK_PUBLIC_KEY.");
 
-    if (!data.amount || data.amount <= 0) {
-      throw new Error("A valid payment amount is required.");
-    }
+    await loadPaystackScript();
 
-    void onSuccess;
-    void onCancel;
-
-    const response = await fetch(
-      "https://strongmarket-payment-server.onrender.com/api/paystack/initialize",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: data.email,
-          amount: data.amount,
-          currency: data.currency,
-          reference: data.reference,
-          callback_url: data.callback_url,
-          metadata: data.metadata,
-        }),
+    const handler = window.PaystackPop.setup({
+      key: publicKey,
+      email: data.email,
+      amount: data.amount,
+      currency: data.currency || "USD",
+      ref: data.reference,
+      metadata: data.metadata,
+      callback: function (response: any) {
+        onSuccess({ reference: response.reference, message: "Payment successful" });
       },
-    );
+      onClose: function () {
+        onCancel?.();
+      },
+    });
 
-    const responseText = await response.text();
-
-    if (!responseText.trim()) {
-      throw new Error(
-        `Paystack server returned an empty response (HTTP ${response.status}). The server may be sleeping, please try again in 30 seconds.`,
-      );
-    }
-
-    let result: PaystackInitializeResponse;
-
-    try {
-      result = JSON.parse(responseText) as PaystackInitializeResponse;
-    } catch {
-      throw new Error(
-        `Paystack server returned an invalid response (HTTP ${response.status}).`,
-      );
-    }
-
-    if (!response.ok || !result.status) {
-      throw new Error(result.message || "Unable to initialize Paystack payment.");
-    }
-
-    const authorizationUrl = result.data?.authorization_url;
-    const reference = result.data?.reference || data.reference;
-
-    if (!authorizationUrl) {
-      throw new Error("Paystack did not return a payment URL.");
-    }
-
-    if (!reference) {
-      throw new Error("Paystack did not return a transaction reference.");
-    }
-
-    sessionStorage.setItem("strongmarket-paystack-reference", reference);
-
-    window.location.href = authorizationUrl;
+    handler.openIframe();
   } catch (error) {
-    const paymentError =
-      error instanceof Error ? error : new Error("Unable to initialize payment.");
-    onError?.(paymentError);
+    onError?.(error instanceof Error ? error : new Error("Unable to start payment."));
   }
 }
