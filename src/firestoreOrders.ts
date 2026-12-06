@@ -16,6 +16,18 @@ import type {
   OrderStatus,
 } from "./types/order";
 
+// Remove any undefined values - Firestore rejects undefined
+function cleanForFirestore<T extends Record<string, any>>(data: T): T {
+  const cleaned: Record<string, any> = {};
+  for (const key in data) {
+    const value = data[key];
+    if (value !== undefined) {
+      cleaned[key] = value;
+    }
+  }
+  return cleaned as T;
+}
+
 export async function createFirestoreOrder(
   order: Order,
 ): Promise<string> {
@@ -46,12 +58,12 @@ export async function createFirestoreOrder(
 
   await setDoc(
     doc(db, "orders", orderId),
-    {
+    cleanForFirestore({
       ...order,
       id: orderId,
       currency: "USD",
       status: "pending",
-    },
+    }),
   );
 
   return orderId;
