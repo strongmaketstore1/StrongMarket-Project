@@ -352,7 +352,7 @@ function AppContent() {
             style={{ flexShrink: 0, display: "flex", alignItems: "center" }}
           >
             <img
-              src="/StrongMarket-Project/chilvo-logo-1.png"
+              src="/chilvo-logo-1.png"
               alt="CHILVO"
               style={{ height: "42px", width: "auto", display: "block" }}
             />
@@ -512,7 +512,7 @@ function AppContent() {
           <div>
             <Link className="logo" to="/">
               <img
-                src="/StrongMarket-Project/chilvo-logo-1.png"
+                src="/chilvo-logo-1.png"
                 alt="CHILVO"
                 style={{ height: "38px", width: "auto" }}
               />
@@ -532,7 +532,7 @@ function AppContent() {
 
 function App() {
   return (
-    <BrowserRouter basename="/StrongMarket-Project">
+    <BrowserRouter>
       <CartProvider>
         <AppContent />
       </CartProvider>
