@@ -1,5 +1,3 @@
-import { auth } from "./firebase";
-
 export interface PaystackPaymentData {
   email: string;
   amount: number;
@@ -44,13 +42,8 @@ export async function startPaystackPayment(
       throw new Error("A valid payment amount is required.");
     }
 
-    const currentUser = auth.currentUser;
-
-    if (!currentUser) {
-      throw new Error("Please sign in before making a payment.");
-    }
-
-    const idToken = await currentUser.getIdToken();
+    void onSuccess;
+    void onCancel;
 
     const response = await fetch(
       "https://strongmarket-payment-server.onrender.com/api/paystack/initialize",
@@ -58,7 +51,6 @@ export async function startPaystackPayment(
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${idToken}`,
         },
         body: JSON.stringify({
           email: data.email,
@@ -75,7 +67,7 @@ export async function startPaystackPayment(
 
     if (!responseText.trim()) {
       throw new Error(
-        `Paystack server returned an empty response (HTTP ${response.status}).`,
+        `Paystack server returned an empty response (HTTP ${response.status}). The server may be sleeping, please try again in 30 seconds.`,
       );
     }
 
@@ -105,13 +97,6 @@ export async function startPaystackPayment(
     }
 
     sessionStorage.setItem("strongmarket-paystack-reference", reference);
-
-    void onCancel;
-
-    onSuccess({
-      reference,
-      message: result.message,
-    });
 
     window.location.href = authorizationUrl;
   } catch (error) {
