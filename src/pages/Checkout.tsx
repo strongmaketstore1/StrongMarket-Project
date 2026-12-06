@@ -87,7 +87,7 @@ export default function Checkout() {
 
       const order: Order = {
         id: orderId,
-        customerId: auth.currentUser?.uid,
+        customerId: auth.currentUser?.uid || "guest",
         customerName: customerName.trim(),
         customerEmail: customerEmail.trim(),
         items: orderItems,
