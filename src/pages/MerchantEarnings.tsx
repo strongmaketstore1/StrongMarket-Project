@@ -40,6 +40,8 @@ export default function MerchantEarnings() {
   const [pageLoading, setPageLoading] = useState(true);
   const [isDark, setIsDark] = useState(false);
 
+  const isCrypto = paymentMethod === 'Crypto Wallet (USDT - TRC20)';
+
   // --- DARK MODE ---
   useEffect(() => {
     const update = () => {
@@ -74,6 +76,9 @@ export default function MerchantEarnings() {
   const inputBorder = isDark ? "#334155" : "#E2E8F0";
   const divider = isDark ? "#334155" : "#F1F5F9";
   const receiptBoxBg = isDark ? "#0f172a" : "#F8FAFC";
+  const infoBoxBg = isDark ? "#1e3a8a" : "#EFF6FF";
+  const infoBoxBorder = isDark ? "#3b82f6" : "#BFDBFE";
+  const infoBoxText = isDark ? "#bfdbfe" : "#1E40AF";
 
   const inputStyle: React.CSSProperties = {
     width: '100%',
@@ -168,7 +173,7 @@ export default function MerchantEarnings() {
         id: row.id,
         reference: `CHV-${String(row.id).slice(0, 8).toUpperCase()}`,
         amount: Number(row.amount),
-        method: row.method || (row.bankName?.includes('TRC20') || row.bankName?.includes('USDT') ? 'Crypto Wallet (USDT)' : 'Bank Transfer'),
+        method: row.method || 'Bank Transfer',
         beneficiaryName: row.accountName || row.beneficiaryName || 'Merchant',
         accountDetails: row.accountNumber || '',
         bankName: (row.bankName || '').replace(' - USDT', ''),
@@ -185,7 +190,7 @@ export default function MerchantEarnings() {
         if (last.accountName) setBeneficiaryName(last.accountName);
         if (last.accountNumber) setAccountDetails(last.accountNumber);
         if (last.bankName) setBankName(last.bankName.replace(' - USDT', ''));
-        if (last.bankName?.includes('USDT') || last.method === 'Crypto Wallet (USDT)') setPaymentMethod('Crypto Wallet (USDT)');
+        if (last.method?.includes('Crypto')) setPaymentMethod('Crypto Wallet (USDT - TRC20)');
       }
     } catch (e) {
       console.log('Fetch error:', e);
@@ -206,6 +211,10 @@ export default function MerchantEarnings() {
   const handleRequestPayout = async () => {
     if (!userId) { alert('Please login first.'); return; }
     if (!beneficiaryName || !accountDetails || !bankName || !amount) { alert('Please complete all payout details.'); return; }
+    if (isCrypto && !accountDetails.startsWith('T')) {
+      alert('For USDT payouts, please enter a valid TRC20 wallet address. It should start with "T".');
+      return;
+    }
     if (parseFloat(amount) > balance) { alert(`Insufficient balance. Available: $${balance.toFixed(2)}`); return; }
     if (parseFloat(amount) <= 0) { alert('Enter a valid amount.'); return; }
 
@@ -220,7 +229,7 @@ export default function MerchantEarnings() {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           amount: parseFloat(amount),
-          bankName: paymentMethod === 'Crypto Wallet (USDT)' ? `${bankName} - USDT` : bankName,
+          bankName: isCrypto ? `TRC20` : bankName,
           accountNumber: accountDetails,
           accountName: beneficiaryName,
           method: paymentMethod,
@@ -236,7 +245,7 @@ export default function MerchantEarnings() {
         method: paymentMethod,
         beneficiaryName,
         accountDetails,
-        bankName,
+        bankName: isCrypto ? 'TRC20' : bankName,
         date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
         status: 'Requested',
       };
@@ -297,20 +306,27 @@ export default function MerchantEarnings() {
           <label style={labelStyle}>Payout Method</label>
           <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} style={inputStyle}>
             <option>Bank Transfer</option>
-            <option>Crypto Wallet (USDT)</option>
+            <option>Crypto Wallet (USDT - TRC20)</option>
           </select>
+
+          {isCrypto && (
+            <div style={{ background: infoBoxBg, border: `1px solid ${infoBoxBorder}`, borderRadius: 8, padding: '10px 12px', marginBottom: 16, fontSize: 13, lineHeight: 1.5, color: infoBoxText }}>
+              <strong>USDT Payout — TRC20 only</strong><br />
+              Copy your USDT wallet address from Binance / Trust Wallet / Bybit. It must start with “T”. Do not use ERC20.
+            </div>
+          )}
 
           <label style={labelStyle}>Beneficiary Name</label>
           <input type="text" value={beneficiaryName} onChange={(e) => setBeneficiaryName(e.target.value)} placeholder="Full name as it appears on bank account" style={inputStyle} />
 
-          <label style={labelStyle}>Beneficiary Account Details</label>
-          <input type="text" value={accountDetails} onChange={(e) => setAccountDetails(e.target.value)} placeholder="Account Number / IBAN / USDT Wallet Address" style={inputStyle} />
+          <label style={labelStyle}>{isCrypto ? 'USDT Wallet Address (TRC20)' : 'Beneficiary Account Details'}</label>
+          <input type="text" value={accountDetails} onChange={(e) => setAccountDetails(e.target.value)} placeholder={isCrypto ? 'e.g. TXyz... (starts with T)' : 'Account Number / IBAN'} style={inputStyle} />
 
-          <label style={labelStyle}>Bank Name / Network</label>
-          <input type="text" value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="e.g. GTBank, Chase, Barclays, TRC20" style={inputStyle} />
+          <label style={labelStyle}>{isCrypto ? 'Network' : 'Bank Name'}</label>
+          <input type="text" value={isCrypto ? 'TRC20' : bankName} onChange={(e) => setBankName(e.target.value)} placeholder={isCrypto ? 'TRC20' : 'e.g. Chase, Barclays'} style={inputStyle} disabled={isCrypto} />
 
           <button onClick={handleRequestPayout} disabled={loading} style={{ ...buttonStyle, opacity: loading ? 0.6 : 1 }}>{loading ? 'Sending...' : 'Submit Payout Request'}</button>
-          <p style={{ fontSize: 12, color: faintText, marginTop: 10, textAlign: 'center' }}>Secured by Chilvo Payments. Payouts are reviewed before processing. Admin pays via Grey / Paystack.</p>
+          <p style={{ fontSize: 12, color: faintText, marginTop: 10, textAlign: 'center' }}>Secured by Chilvo Payments. Payouts are reviewed before processing.</p>
         </div>
 
         <div style={{ background: cardBg, border: `1px solid ${cardBorder}`, borderRadius: 12, padding: 20, boxSizing: 'border-box', minWidth: 0 }}>
