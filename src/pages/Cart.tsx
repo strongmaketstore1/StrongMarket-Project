@@ -12,13 +12,22 @@ export default function Cart() {
       try {
         setIsDark(
           document.body.classList.contains("dark-mode") ||
+          document.documentElement.classList.contains("dark") ||
           localStorage.getItem("chilvo-theme") === "dark"
         );
       } catch {}
     };
     update();
+    const observer = new MutationObserver(update);
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("storage", update);
-    return () => window.removeEventListener("storage", update);
+    window.addEventListener("chilvo-theme-changed", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("storage", update);
+      window.removeEventListener("chilvo-theme-changed", update);
+    };
   }, []);
 
   const pageBg = isDark ? "#0f172a" : "#ffffff";
@@ -44,7 +53,7 @@ export default function Cart() {
     return (
       <main className="cart-page" style={{ padding: "16px", maxWidth: "800px", margin: "0 auto", width: "100%", boxSizing: "border-box", background: pageBg, color: text, minHeight: "60vh" }}>
         <div style={{ textAlign: "center", padding: "40px 0" }}>
-          <p className="eyebrow">YOUR CART</p>
+          <p className="eyebrow" style={{ color: subText }}>YOUR CART</p>
           <h1 style={{ color: text }}>Your cart is empty.</h1>
           <p style={{ color: subText }}>Discover something useful from the CHILVO marketplace.</p>
           <Link className="primary-btn" to="/shop">Browse Products</Link>
@@ -57,11 +66,11 @@ export default function Cart() {
     <main className="cart-page" style={{ padding: "16px", maxWidth: "900px", margin: "0 auto", width: "100%", boxSizing: "border-box", background: pageBg, color: text }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", marginBottom: "20px" }}>
         <div>
-          <p className="eyebrow">YOUR CART</p>
+          <p className="eyebrow" style={{ color: subText }}>YOUR CART</p>
           <h1 style={{ fontSize: "24px", margin: "4px 0 6px", lineHeight: "1.2", color: text }}>Your digital products</h1>
           <p style={{ margin: 0, color: subText, fontSize: "14px" }}>{itemCount} {itemCount === 1 ? "item" : "items"} in your cart.</p>
         </div>
-        <button type="button" onClick={clearCart} style={{ background: isDark ? "#1e293b" : "none", border: `1px solid ${clearBorder}`, color: text, padding: "6px 10px", borderRadius: "6px", fontSize: "12px", cursor: "pointer", whiteSpace: "nowrap" }}>Clear Cart</button>
+        <button type="button" onClick={clearCart} style={{ background: isDark ? "#1e293b" : "transparent", border: `1px solid ${clearBorder}`, color: text, padding: "6px 10px", borderRadius: "6px", fontSize: "12px", cursor: "pointer", whiteSpace: "nowrap" }}>Clear Cart</button>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
@@ -79,7 +88,7 @@ export default function Cart() {
                   )}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p className="eyebrow" style={{ fontSize: "10px", margin: "0 0 4px" }}>{(product.category || "").replace("-", " ").toUpperCase()}</p>
+                  <p className="eyebrow" style={{ fontSize: "10px", margin: "0 0 4px", color: subText }}>{(product.category || "").replace("-", " ").toUpperCase()}</p>
                   <h2 style={{ fontSize: "16px", margin: "0 0 4px", lineHeight: "1.3", color: text }}>{product.name}</h2>
                   <p style={{ fontSize: "13px", color: subText, margin: "0 0 8px", lineHeight: "1.4" }}>{product.shortDescription}</p>
                   <strong style={{ fontSize: "15px", display: "block", marginBottom: "10px", color: text }}>{formatCurrency(product.price)}</strong>
@@ -97,8 +106,8 @@ export default function Cart() {
           })}
         </section>
 
-        <aside style={{ background: summaryBg, padding: "20px 16px", borderRadius: "12px", display: "flex", flexDirection: "column", gap: "12px", color: text, border: `1px solid ${cardBorder}` }}>
-          <p className="eyebrow" style={{ margin: 0 }}>ORDER SUMMARY</p>
+        <aside style={{ background: summaryBg, padding: "20px 16px", borderRadius: "12px", display: "flex", flexDirection: "column", gap: "12px", color: text, border: `1px solid ${summaryBorder}` }}>
+          <p className="eyebrow" style={{ margin: 0, color: subText }}>ORDER SUMMARY</p>
           <h2 style={{ margin: "0 0 4px", fontSize: "20px", color: text }}>Summary</h2>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: "14px", color: text }}><span>Items</span><span>{itemCount}</span></div>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: "14px", color: text }}><span>Subtotal</span><strong>{formatCurrency(subtotal)}</strong></div>
