@@ -18,6 +18,7 @@ export default function Checkout() {
   const [customerEmail, setCustomerEmail] = useState("");
   const [error, setError] = useState("");
   const [isPaying, setIsPaying] = useState(false);
+  const [isDark, setIsDark] = useState(false);
 
   const currencySymbol = "$";
   const displayLocale = "en-US";
@@ -25,6 +26,41 @@ export default function Checkout() {
   // Paystack expects payment amounts in the smallest
   // currency unit: cents for USD.
   const paymentAmount = Math.round(subtotal * 100);
+
+  // --- DARK MODE ---
+  useEffect(() => {
+    const update = () => {
+      try {
+        setIsDark(
+          document.body.classList.contains("dark-mode") ||
+          document.documentElement.classList.contains("dark") ||
+          localStorage.getItem("chilvo-theme") === "dark"
+        );
+      } catch {}
+    };
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("storage", update);
+    window.addEventListener("chilvo-theme-changed", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("storage", update);
+      window.removeEventListener("chilvo-theme-changed", update);
+    };
+  }, []);
+
+  const pageBg = isDark ? "#0f172a" : "#ffffff";
+  const text = isDark ? "#ffffff" : "#111111";
+  const subText = isDark ? "#cbd5e1" : "#666666";
+  const cardBg = isDark ? "#1e293b" : "#ffffff";
+  const cardBorder = isDark ? "#334155" : "#eeeeee";
+  const summaryBg = isDark ? "#1e293b" : "#f8f9fa";
+  const summaryBorder = isDark ? "#334155" : "#dddddd";
+  const inputBg = isDark ? "#0f172a" : "#ffffff";
+  const inputBorder = isDark ? "#334155" : "#dddddd";
+  const divider = isDark ? "#334155" : "#eeeeee";
 
   useEffect(() => {
     const user = auth.currentUser;
@@ -39,13 +75,13 @@ export default function Checkout() {
 
   if (items.length === 0) {
     return (
-      <main className="checkout-page" style={{ padding: "16px", maxWidth: "800px", margin: "0 auto", width: "100%", boxSizing: "border-box" }}>
+      <main className="checkout-page" style={{ padding: "16px", maxWidth: "800px", margin: "0 auto", width: "100%", boxSizing: "border-box", background: pageBg, color: text, minHeight: "60vh" }}>
         <div className="empty-cart" style={{ textAlign: "center", padding: "40px 0" }}>
-          <p className="eyebrow">CHECKOUT</p>
+          <p className="eyebrow" style={{ color: subText }}>CHECKOUT</p>
 
-          <h1>Your cart is empty.</h1>
+          <h1 style={{ color: text }}>Your cart is empty.</h1>
 
-          <p>
+          <p style={{ color: subText }}>
             Add a digital product before continuing to
             checkout.
           </p>
@@ -189,12 +225,13 @@ export default function Checkout() {
     width: "100%",
     padding: "12px",
     fontSize: "15px",
-    border: "1px solid #ddd",
+    border: `1px solid ${inputBorder}`,
     borderRadius: "8px",
     boxSizing: "border-box",
     marginTop: "6px",
     display: "block",
-    background: "#fff",
+    background: inputBg,
+    color: text,
   };
 
   const labelStyle: React.CSSProperties = {
@@ -202,16 +239,17 @@ export default function Checkout() {
     fontSize: "14px",
     fontWeight: "600",
     marginBottom: "16px",
+    color: text,
   };
 
   return (
-    <main className="checkout-page" style={{ padding: "16px", maxWidth: "900px", margin: "0 auto", width: "100%", boxSizing: "border-box" }}>
+    <main className="checkout-page" style={{ padding: "16px", maxWidth: "900px", margin: "0 auto", width: "100%", boxSizing: "border-box", background: pageBg, color: text, minHeight: "60vh" }}>
       <div className="checkout-header" style={{ marginBottom: "20px" }}>
-        <p className="eyebrow">SECURE CHECKOUT</p>
+        <p className="eyebrow" style={{ color: subText }}>SECURE CHECKOUT</p>
 
-        <h1 style={{ fontSize: "24px", margin: "4px 0 6px", lineHeight: "1.2" }}>Complete your purchase.</h1>
+        <h1 style={{ fontSize: "24px", margin: "4px 0 6px", lineHeight: "1.2", color: text }}>Complete your purchase.</h1>
 
-        <p style={{ margin: 0, color: "#666", fontSize: "14px", lineHeight: "1.5" }}>
+        <p style={{ margin: 0, color: subText, fontSize: "14px", lineHeight: "1.5" }}>
           Review your order and enter your details to
           continue.
         </p>
@@ -219,8 +257,8 @@ export default function Checkout() {
 
       <div className="checkout-layout" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
         <section className="checkout-form" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-          <div className="checkout-section" style={{ background: "#fff", border: "1px solid #eee", borderRadius: "12px", padding: "20px 16px" }}>
-            <h2 style={{ fontSize: "18px", margin: "0 0 16px" }}>Customer information</h2>
+          <div className="checkout-section" style={{ background: cardBg, border: `1px solid ${cardBorder}`, borderRadius: "12px", padding: "20px 16px" }}>
+            <h2 style={{ fontSize: "18px", margin: "0 0 16px", color: text }}>Customer information</h2>
 
             <label style={labelStyle}>
               Full name
@@ -251,7 +289,7 @@ export default function Checkout() {
             </label>
 
             {error && (
-              <p className="form-error" style={{ color: "#d00", background: "#fff0f0", padding: "10px 12px", borderRadius: "8px", fontSize: "13px", margin: "16px 0 0" }}>
+              <p className="form-error" style={{ color: "#d00", background: isDark ? "#450a0a" : "#fff0f0", padding: "10px 12px", borderRadius: "8px", fontSize: "13px", margin: "16px 0 0" }}>
                 {error}
               </p>
             )}
@@ -268,28 +306,28 @@ export default function Checkout() {
           </button>
         </section>
 
-        <aside className="checkout-summary" style={{ background: "#f8f9fa", padding: "20px 16px", borderRadius: "12px", display: "flex", flexDirection: "column", gap: "12px" }}>
-          <p className="eyebrow" style={{ margin: 0 }}>YOUR ORDER</p>
+        <aside className="checkout-summary" style={{ background: summaryBg, padding: "20px 16px", borderRadius: "12px", display: "flex", flexDirection: "column", gap: "12px", color: text, border: `1px solid ${summaryBorder}` }}>
+          <p className="eyebrow" style={{ margin: 0, color: subText }}>YOUR ORDER</p>
 
-          <h2 style={{ margin: "0 0 4px", fontSize: "20px" }}>Order summary</h2>
+          <h2 style={{ margin: "0 0 4px", fontSize: "20px", color: text }}>Order summary</h2>
 
           {items.map((item) => (
             <div
               className="checkout-item"
               key={item.product.id}
-              style={{ display: "flex", justifyContent: "space-between", gap: "12px", paddingBottom: "12px", borderBottom: "1px solid #eee", alignItems: "flex-start" }}
+              style={{ display: "flex", justifyContent: "space-between", gap: "12px", paddingBottom: "12px", borderBottom: `1px solid ${divider}`, alignItems: "flex-start" }}
             >
               <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" }}>
-                <strong style={{ fontSize: "14px", lineHeight: "1.3", display: "block" }}>
+                <strong style={{ fontSize: "14px", lineHeight: "1.3", display: "block", color: text }}>
                   {item.product.name}
                 </strong>
 
-                <span style={{ fontSize: "12px", color: "#666" }}>
+                <span style={{ fontSize: "12px", color: subText }}>
                   Quantity: {item.quantity}
                 </span>
               </div>
 
-              <strong style={{ fontSize: "14px", whiteSpace: "nowrap" }}>
+              <strong style={{ fontSize: "14px", whiteSpace: "nowrap", color: text }}>
                 {currencySymbol}
                 {(
                   item.product.price * item.quantity
@@ -301,13 +339,13 @@ export default function Checkout() {
             </div>
           ))}
 
-          <div className="summary-row" style={{ display: "flex", justifyContent: "space-between", fontSize: "14px" }}>
+          <div className="summary-row" style={{ display: "flex", justifyContent: "space-between", fontSize: "14px", color: text }}>
             <span>Items</span>
 
             <span>{itemCount}</span>
           </div>
 
-          <div className="summary-total" style={{ display: "flex", justifyContent: "space-between", fontSize: "16px", fontWeight: "700", borderTop: "1px solid #ddd", paddingTop: "12px" }}>
+          <div className="summary-total" style={{ display: "flex", justifyContent: "space-between", fontSize: "16px", fontWeight: "700", borderTop: `1px solid ${summaryBorder}`, paddingTop: "12px", color: text }}>
             <span>Total</span>
 
             <strong>
@@ -319,7 +357,7 @@ export default function Checkout() {
             </strong>
           </div>
 
-          <p className="checkout-note" style={{ fontSize: "12px", color: "#666", lineHeight: "1.5", margin: 0 }}>
+          <p className="checkout-note" style={{ fontSize: "12px", color: subText, lineHeight: "1.5", margin: 0 }}>
             Digital products are delivered electronically
             after successful payment.
           </p>
